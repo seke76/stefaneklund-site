@@ -97,6 +97,8 @@ body::after {
 
 .site-nav a:first-of-type { border-left: 1px solid var(--green-muted); }
 
+.site-nav a:focus-visible { outline: 1px solid var(--green); outline-offset: -1px; }
+
 .site-nav a.active,
 .site-nav a:focus-visible {
   color: var(--bg);
@@ -207,51 +209,36 @@ section {
 
 .hero-text { min-width: 0; }
 
-.hero-links {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  max-width: 420px;
+.hero-welcome {
+  max-width: 460px;
+  padding: 1.1rem 1.3rem;
+  border-left: 2px solid var(--amber);
+  background: linear-gradient(90deg, rgba(255, 183, 0, 0.06), transparent 80%);
 }
 
-.hero-link {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: baseline;
-  gap: 1rem;
-  padding: 0.9rem 1.1rem;
-  border: 1px solid var(--green-muted);
-  color: var(--green);
-  text-decoration: none;
-  transition: background 0.15s, color 0.15s, border-color 0.15s;
+.hero-welcome p {
+  color: var(--green-dim);
+  font-size: 14px;
+  line-height: 1.75;
 }
 
-.hero-link-label {
+.hero-welcome p + p { margin-top: 0.75rem; }
+
+.hero-welcome .hero-welcome-title {
   font-family: var(--font-vt323), monospace;
-  font-size: 26px;
-  line-height: 1;
-  letter-spacing: 0.05em;
+  font-size: 24px;
+  line-height: 1.1;
+  letter-spacing: 0.06em;
+  color: var(--amber);
+  text-shadow: 0 0 10px rgba(255, 183, 0, 0.35);
 }
 
-.hero-link-hint { color: var(--green-dim); font-size: 12px; }
-.hero-link-arrow { color: var(--amber); }
-
-.hero-link:focus-visible {
-  background: var(--green);
-  border-color: var(--green);
-  color: var(--bg);
-  outline: none;
-}
-.hero-link:focus-visible .hero-link-hint,
-.hero-link:focus-visible .hero-link-arrow { color: var(--bg); }
-
-@media (hover: hover) {
-  .hero-link:hover { background: var(--green); border-color: var(--green); color: var(--bg); }
-  .hero-link:hover .hero-link-hint,
-  .hero-link:hover .hero-link-arrow { color: var(--bg); }
+.hero-gear {
+  display: inline-block;
+  animation: gear-turn 12s linear infinite;
 }
 
-.hero-link:active { border-color: var(--green); }
+@keyframes gear-turn { to { transform: rotate(360deg); } }
 
 .player-card {
   --pink: #ff3d9a;
@@ -357,13 +344,13 @@ section {
   .hero-sub { margin-bottom: 1.5rem; }
   .hero-sub-sep { display: none; }
   .hero-sub-place { display: block; }
-  .hero-links { max-width: none; }
-  .hero-link { text-align: left; }
+  .hero-welcome { max-width: none; text-align: left; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .player-img,
-  .player-screen::after { animation: none; }
+  .player-screen::after,
+  .hero-gear { animation: none; }
   .player-card,
   .player-card:hover { transform: none; transition: none; }
 }

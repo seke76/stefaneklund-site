@@ -1,12 +1,5 @@
 import Image from 'next/image'
-import Link from 'next/link'
 import profilePic from '@/public/images/stefan-profil.webp'
-
-const shortcuts = [
-  { href: '/projekt', label: 'PROJEKT', hint: 'Appar och spel jag byggt' },
-  { href: '/cv', label: 'CV', hint: 'Om mig och erfarenhet' },
-  { href: '/kontakt', label: 'KONTAKT', hint: 'Hör av dig' },
-]
 
 export default function Hero() {
   return (
@@ -38,15 +31,16 @@ export default function Hero() {
             <span className="hero-sub-place">STOCKHOLM, SE</span>
           </div>
 
-          <nav className="hero-links" aria-label="Genvägar">
-            {shortcuts.map(({ href, label, hint }) => (
-              <Link key={href} href={href} className="hero-link">
-                <span className="hero-link-label">{label}</span>
-                <span className="hero-link-hint">{hint}</span>
-                <span className="hero-link-arrow" aria-hidden>→</span>
-              </Link>
-            ))}
-          </nav>
+          <div className="hero-welcome">
+            <p className="hero-welcome-title">
+              <span className="hero-gear" aria-hidden>⚙</span> VÄLKOMMEN IN I VERKSTADEN
+            </p>
+            <p>
+              Här skruvar jag ihop appar, spel och små verktyg av kod, kaffe och ren envishet.
+              Gammal skola i hjärtat, ny teknik i händerna. Gör det själv, utan krusiduller.
+            </p>
+            <p>Dörren står öppen. Kika runt via menyn där uppe.</p>
+          </div>
         </div>
       </div>
     </section>
