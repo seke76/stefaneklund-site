@@ -2,58 +2,42 @@
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 
 const navItems = [
-  { href: '#hero', label: 'HOME' },
-  { href: '#om-mig', label: 'OM MIG' },
-  { href: '#cv', label: 'CV' },
-  { href: '#projekt', label: 'PROJEKT' },
-  { href: '#kontakt', label: 'KONTAKT' },
+  { href: '/', label: 'HEM' },
+  { href: '/projekt', label: 'PROJEKT' },
+  { href: '/cv', label: 'CV' },
+  { href: '/kontakt', label: 'KONTAKT' },
 ]
 
 export default function Navbar() {
+  const pathname = usePathname()
   const [clock, setClock] = useState('00:00:00')
-  const [activeId, setActiveId] = useState('hero')
 
   useEffect(() => {
-    const tick = () => {
-      const now = new Date()
-      const h = String(now.getHours()).padStart(2, '0')
-      const m = String(now.getMinutes()).padStart(2, '0')
-      const s = String(now.getSeconds()).padStart(2, '0')
-      setClock(`${h}:${m}:${s}`)
-    }
+    const tick = () => setClock(new Date().toLocaleTimeString('sv-SE'))
     tick()
     const id = setInterval(tick, 1000)
     return () => clearInterval(id)
   }, [])
 
-  useEffect(() => {
-    const sections = document.querySelectorAll('section[id]')
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((e) => {
-          if (e.isIntersecting) setActiveId(e.target.id)
-        })
-      },
-      { threshold: 0.4 }
-    )
-    sections.forEach((s) => observer.observe(s))
-    return () => observer.disconnect()
-  }, [])
-
   return (
-    <nav>
+    <nav className="site-nav">
       <span className="nav-prompt">C:\STEFAN&gt;</span>
-      {navItems.map(({ href, label }) => (
-        <a
-          key={href}
-          href={href}
-          className={activeId === href.slice(1) ? 'active' : ''}
-        >
-          {label}
-        </a>
-      ))}
+      {navItems.map(({ href, label }) => {
+        const active = href === '/' ? pathname === '/' : pathname.startsWith(href)
+        return (
+          <Link
+            key={href}
+            href={href}
+            className={active ? 'active' : ''}
+            aria-current={active ? 'page' : undefined}
+          >
+            {label}
+          </Link>
+        )
+      })}
       <span className="nav-clock">{clock}</span>
     </nav>
   )
