@@ -23,6 +23,14 @@ const projects = [
     href: '/bdyday',
     status: 'live' as const,
   },
+  {
+    num: '04',
+    name: 'SCREENSAVER',
+    desc: 'En generativ skärmsläckare för en extra skärm: flödesfält, fågelflockar, kaotiska attraktorer, slemmögel och en partikelklocka. Byter scen av sig själv.',
+    link: 'stefaneklund.se/screensaver',
+    href: '/screensaver',
+    status: 'live' as const,
+  },
 ]
 
 export default function ProjectsSection() {

@@ -1,0 +1,144 @@
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: #000;
+  overflow: hidden;
+  color: #e8ecf4;
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+}
+
+.ss-root {
+  position: fixed;
+  inset: 0;
+}
+
+.ss-idle,
+.ss-idle * {
+  cursor: none;
+}
+
+.ss-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ss-hint {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.45);
+  color: rgba(255, 255, 255, 0.7);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+}
+
+.ss-panel {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  width: min(520px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 14px 16px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  background: rgba(8, 10, 16, 0.78);
+  backdrop-filter: blur(12px);
+  font-size: 13px;
+}
+
+.ss-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.ss-x {
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 4px;
+}
+
+.ss-label {
+  margin: 12px 0 6px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.ss-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ss-row button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.04);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.ss-row button:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.ss-row button.on {
+  border-color: rgba(255, 255, 255, 0.7);
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.ss-swatch {
+  display: inline-flex;
+}
+
+.ss-swatch i {
+  width: 6px;
+  height: 12px;
+}
+
+.ss-swatch i:first-child {
+  border-radius: 2px 0 0 2px;
+}
+
+.ss-swatch i:last-child {
+  border-radius: 0 2px 2px 0;
+}
+
+.ss-actions {
+  margin-top: 14px;
+}
+
+.ss-keys {
+  margin-top: 12px;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.45);
+  line-height: 1.8;
+}
+
+.ss-keys kbd {
+  padding: 1px 5px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+  font: inherit;
+}

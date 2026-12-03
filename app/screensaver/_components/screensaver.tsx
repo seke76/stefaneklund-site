@@ -1,0 +1,216 @@
+'use client'
+
+import { useEffect, useRef, useState } from 'react'
+import { Engine, SCENES, type EngineState } from '../_lib/engine'
+import type { SceneId, Settings } from '../_lib/types'
+import { PALETTES } from '../_lib/util'
+
+const INTERVALS = [2, 5, 10, 30, 0] as const
+const DEFAULT_MINUTES = 5
+
+function readSettings(): Settings {
+  const q = new URLSearchParams(window.location.search)
+  const scene = q.get('scene') as SceneId | null
+  const palette = q.get('palette')
+  const min = Number(q.get('min'))
+  return {
+    scene: scene && SCENES.some((s) => s.id === scene) ? scene : null,
+    palette: palette && PALETTES.some((p) => p.id === palette) ? palette : null,
+    minutes: q.has('min') && Number.isFinite(min) && min >= 0 ? min : DEFAULT_MINUTES,
+  }
+}
+
+/** Keeps the URL in step with the settings so the current set-up can be bookmarked. */
+function writeSettings(s: Settings) {
+  const q = new URLSearchParams()
+  if (s.scene) q.set('scene', s.scene)
+  if (s.palette) q.set('palette', s.palette)
+  if (s.minutes !== DEFAULT_MINUTES) q.set('min', String(s.minutes))
+  const qs = q.toString()
+  window.history.replaceState(null, '', qs ? `?${qs}` : window.location.pathname)
+}
+
+export default function Screensaver() {
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const engineRef = useRef<Engine | null>(null)
+  const [state, setState] = useState<EngineState | null>(null)
+  const [settings, setSettings] = useState<Settings | null>(null)
+  const [panel, setPanel] = useState(false)
+  const [idle, setIdle] = useState(false)
+
+  // Start the engine once.
+  useEffect(() => {
+    const s = readSettings()
+    setSettings(s)
+    const engine = new Engine(canvasRef.current!, s, setState)
+    engineRef.current = engine
+    return () => engine.destroy()
+  }, [])
+
+  const change = (patch: Partial<Settings>) => {
+    if (!settings) return
+    const s = { ...settings, ...patch }
+    setSettings(s)
+    writeSettings(s)
+    engineRef.current?.update(s)
+  }
+
+  const fullscreen = () => {
+    if (document.fullscreenElement) document.exitFullscreen?.()
+    else document.documentElement.requestFullscreen?.().catch(() => {})
+  }
+
+  // Keyboard shortcuts.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return
+      const engine = engineRef.current
+      if (!engine) return
+      switch (e.key.toLowerCase()) {
+        case 'h':
+        case '?':
+          setPanel((p) => !p)
+          break
+        case ' ':
+          e.preventDefault()
+          engine.togglePause()
+          break
+        case 'arrowright':
+        case 'n':
+          engine.next(1)
+          break
+        case 'arrowleft':
+          engine.next(-1)
+          break
+        case 'r':
+          engine.reroll()
+          break
+        case 'f':
+          fullscreen()
+          break
+        case 'escape':
+          setPanel(false)
+          break
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
+  // Hide the cursor when the mouse has been still for a while.
+  useEffect(() => {
+    let timer = 0
+    const wake = () => {
+      setIdle(false)
+      clearTimeout(timer)
+      timer = window.setTimeout(() => setIdle(true), 2500)
+    }
+    wake()
+    window.addEventListener('mousemove', wake)
+    return () => {
+      clearTimeout(timer)
+      window.removeEventListener('mousemove', wake)
+    }
+  }, [])
+
+  // Keep the screen awake while the page is visible (where the browser supports it).
+  useEffect(() => {
+    let lock: WakeLockSentinel | null = null
+    const request = async () => {
+      if (document.visibilityState !== 'visible' || !('wakeLock' in navigator)) return
+      try {
+        lock = await navigator.wakeLock.request('screen')
+      } catch {
+        // Not allowed (e.g. battery saver); the screensaver still runs.
+      }
+    }
+    request()
+    document.addEventListener('visibilitychange', request)
+    return () => {
+      document.removeEventListener('visibilitychange', request)
+      lock?.release().catch(() => {})
+    }
+  }, [])
+
+  const sceneName = SCENES.find((s) => s.id === state?.scene)?.name
+
+  return (
+    <div className={`ss-root${idle && !panel ? ' ss-idle' : ''}`}>
+      <canvas ref={canvasRef} className="ss-canvas" onClick={() => setPanel((p) => !p)} onDoubleClick={fullscreen} />
+
+      {!panel && !idle && (
+        <button className="ss-hint" onClick={() => setPanel(true)}>
+          {sceneName} · tryck H för inställningar
+        </button>
+      )}
+
+      {panel && settings && state && (
+        <div className="ss-panel" role="dialog" aria-label="Inställningar">
+          <div className="ss-head">
+            <span>
+              <b>{sceneName}</b> · {state.palette.name}
+              {state.paused && ' · pausad'}
+            </span>
+            <button className="ss-x" onClick={() => setPanel(false)} aria-label="Stäng">
+              ×
+            </button>
+          </div>
+
+          <div className="ss-label">Scen</div>
+          <div className="ss-row">
+            <button className={!settings.scene ? 'on' : ''} onClick={() => change({ scene: null })}>
+              Växla
+            </button>
+            {SCENES.map((s) => (
+              <button key={s.id} className={settings.scene === s.id ? 'on' : ''} onClick={() => change({ scene: s.id })}>
+                {s.name}
+              </button>
+            ))}
+          </div>
+
+          <div className="ss-label">Färger</div>
+          <div className="ss-row">
+            <button className={!settings.palette ? 'on' : ''} onClick={() => change({ palette: null })}>
+              Slumpa
+            </button>
+            {PALETTES.map((p) => (
+              <button key={p.id} className={settings.palette === p.id ? 'on' : ''} onClick={() => change({ palette: p.id })}>
+                <span className="ss-swatch">
+                  {p.colors.map((c) => (
+                    <i key={c} style={{ background: c }} />
+                  ))}
+                </span>
+                {p.name}
+              </button>
+            ))}
+          </div>
+
+          {!settings.scene && (
+            <>
+              <div className="ss-label">Byt scen var</div>
+              <div className="ss-row">
+                {INTERVALS.map((m) => (
+                  <button key={m} className={settings.minutes === m ? 'on' : ''} onClick={() => change({ minutes: m })}>
+                    {m ? `${m} min` : 'Aldrig'}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+
+          <div className="ss-row ss-actions">
+            <button onClick={() => engineRef.current?.next(1)}>Nästa scen</button>
+            <button onClick={() => engineRef.current?.reroll()}>Ny variant</button>
+            <button onClick={() => engineRef.current?.togglePause()}>{state.paused ? 'Fortsätt' : 'Pausa'}</button>
+            <button onClick={fullscreen}>Helskärm</button>
+          </div>
+
+          <div className="ss-keys">
+            <kbd>H</kbd> panel · <kbd>F</kbd> helskärm · <kbd>←</kbd>
+            <kbd>→</kbd> byt scen · <kbd>R</kbd> ny variant · <kbd>Mellanslag</kbd> paus
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
