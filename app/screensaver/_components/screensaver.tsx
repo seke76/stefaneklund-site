@@ -6,6 +6,15 @@ import type { SceneId, Settings } from '../_lib/types'
 import { PALETTES } from '../_lib/util'
 
 const INTERVALS = [2, 5, 10, 30, 0] as const
+
+/** What the mouse does in each scene, shown in the panel. */
+const MOUSE_HELP: Record<SceneId, string> = {
+  flow: 'Rör musen för att skapa en virvel. Håll in knappen för att blåsa bort partiklarna.',
+  boids: 'Flocken flyr från muspekaren. Håll in knappen så samlas den runt pekaren.',
+  attractor: 'Musen vrider och lutar formen. Håll in knappen för att slå partiklar ur banan.',
+  physarum: 'Musen lägger ut doft som agenterna följer. Håll in knappen för att sudda ut nätverket.',
+  clock: 'Musen knuffar undan partiklarna. Håll in knappen för att suga in dem.',
+}
 const DEFAULT_MINUTES = 5
 
 function readSettings(): Settings {
@@ -17,6 +26,7 @@ function readSettings(): Settings {
     scene: scene && SCENES.some((s) => s.id === scene) ? scene : null,
     palette: palette && PALETTES.some((p) => p.id === palette) ? palette : null,
     minutes: q.has('min') && Number.isFinite(min) && min >= 0 ? min : DEFAULT_MINUTES,
+    interact: q.get('mouse') !== '0',
   }
 }
 
@@ -26,6 +36,7 @@ function writeSettings(s: Settings) {
   if (s.scene) q.set('scene', s.scene)
   if (s.palette) q.set('palette', s.palette)
   if (s.minutes !== DEFAULT_MINUTES) q.set('min', String(s.minutes))
+  if (!s.interact) q.set('mouse', '0')
   const qs = q.toString()
   window.history.replaceState(null, '', qs ? `?${qs}` : window.location.pathname)
 }
@@ -37,6 +48,8 @@ export default function Screensaver() {
   const [settings, setSettings] = useState<Settings | null>(null)
   const [panel, setPanel] = useState(false)
   const [idle, setIdle] = useState(false)
+  // A quick tap toggles the panel; dragging or holding is interaction with the scene.
+  const tap = useRef({ x: 0, y: 0, t: 0 })
 
   // Start the engine once.
   useEffect(() => {
@@ -136,7 +149,18 @@ export default function Screensaver() {
 
   return (
     <div className={`ss-root${idle && !panel ? ' ss-idle' : ''}`}>
-      <canvas ref={canvasRef} className="ss-canvas" onClick={() => setPanel((p) => !p)} onDoubleClick={fullscreen} />
+      <canvas
+        ref={canvasRef}
+        className="ss-canvas"
+        onPointerDown={(e) => {
+          tap.current = { x: e.clientX, y: e.clientY, t: performance.now() }
+        }}
+        onPointerUp={(e) => {
+          const s = tap.current
+          if (performance.now() - s.t < 250 && Math.hypot(e.clientX - s.x, e.clientY - s.y) < 10) setPanel((p) => !p)
+        }}
+        onDoubleClick={fullscreen}
+      />
 
       {!panel && !idle && (
         <button className="ss-hint" onClick={() => setPanel(true)}>
@@ -184,6 +208,17 @@ export default function Screensaver() {
               </button>
             ))}
           </div>
+
+          <div className="ss-label">Mus</div>
+          <div className="ss-row">
+            <button className={settings.interact ? 'on' : ''} onClick={() => change({ interact: true })}>
+              På
+            </button>
+            <button className={!settings.interact ? 'on' : ''} onClick={() => change({ interact: false })}>
+              Av
+            </button>
+          </div>
+          {settings.interact && <div className="ss-note">{MOUSE_HELP[state.scene]}</div>}
 
           {!settings.scene && (
             <>

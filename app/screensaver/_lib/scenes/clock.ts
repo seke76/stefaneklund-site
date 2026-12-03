@@ -12,7 +12,7 @@ const timeText = (d: Date) =>
 export const clock: SceneDef = {
   id: 'clock',
   name: 'Klocka',
-  create({ ctx, w, h, palette }: SceneContext) {
+  create({ ctx, w, h, palette, pointer }: SceneContext) {
     const noise = createNoise3D()
     const gap = clamp(Math.round(Math.min(w, h) / 110), 3, 9)
 
@@ -111,15 +111,35 @@ export const clock: SceneDef = {
         }
         const f = Math.min(dt * 60, 3)
         const free = holdUntil !== 0
+        // Pointer: pushes particles aside (they spring back); held down it sucks them in.
+        const P = pointer
+        const R = Math.min(w, h) * 0.1
         for (let i = 0; i < n; i++) {
           // Gentle noise wobble for everyone; springs pull bound particles home.
           const nx = noise(x[i] * 0.004, y[i] * 0.004, t * 0.15)
           const ny = noise(x[i] * 0.004 + 50, y[i] * 0.004, t * 0.15)
           let ax = nx * 0.12
           let ay = ny * 0.12
-          if (bound[i] && !free) {
+          if (bound[i] && !free && !P.down) {
             ax += (tx[i] - x[i]) * 0.012
             ay += (ty[i] - y[i]) * 0.012
+          }
+          if (P.active) {
+            const dx = x[i] - P.x
+            const dy = y[i] - P.y
+            const d2 = dx * dx + dy * dy
+            if (P.down) {
+              const d = Math.sqrt(d2) || 1
+              // Pull plus a sideways component, so they orbit instead of collapsing to a dot.
+              const s = Math.min(1.2, 400 / d)
+              ax += (-dx / d - (dy / d) * 0.8) * s
+              ay += (-dy / d + (dx / d) * 0.8) * s
+            } else if (d2 < R * R) {
+              const d = Math.sqrt(d2) || 1
+              const s = (1 - d / R) * 0.7
+              ax += (dx / d) * s
+              ay += (dy / d) * s
+            }
           }
           vx[i] = (vx[i] + ax * f) * Math.pow(free ? 0.96 : 0.86, f)
           vy[i] = (vy[i] + ay * f) * Math.pow(free ? 0.96 : 0.86, f)

@@ -81,7 +81,7 @@ const SYSTEMS: System[] = [
 export const attractor: SceneDef = {
   id: 'attractor',
   name: 'Attraktor',
-  create({ ctx, w, h, palette }: SceneContext) {
+  create({ ctx, w, h, palette, pointer }: SceneContext) {
     const sys = pick(SYSTEMS)
     const d: Vec = [0, 0, 0]
 
@@ -125,8 +125,11 @@ export const attractor: SceneDef = {
     const k = colors.length
     const tilt = rand(0.25, 0.5)
     const spin = rand(0.05, 0.1) * (Math.random() < 0.5 ? -1 : 1)
-    const cosT = Math.cos(tilt)
-    const sinT = Math.sin(tilt)
+    let cosT = Math.cos(tilt)
+    let sinT = Math.sin(tilt)
+    // Pointer steers the camera: x turns the shape, y tilts it. Kept where it was left.
+    let yaw = 0
+    let pitch = tilt
     const steps = 2
     let first = true
 
@@ -146,7 +149,22 @@ export const attractor: SceneDef = {
 
     return {
       frame(dt, t) {
-        const angle = t * spin
+        if (pointer.active) {
+          yaw += ((pointer.x / w - 0.5) * Math.PI * 1.6 - yaw) * 0.04
+          pitch += ((pointer.y / h - 0.5) * 2.4 + 0.3 - pitch) * 0.04
+          cosT = Math.cos(pitch)
+          sinT = Math.sin(pitch)
+          // Held down: knock particles off the attractor and watch them fall back into place.
+          if (pointer.down) {
+            for (let j = 0; j < n * 0.02; j++) {
+              const q = Math.floor(Math.random() * n) * 3
+              P[q] += rand(-0.5, 0.5) * ext
+              P[q + 1] += rand(-0.5, 0.5) * ext
+              P[q + 2] += rand(-0.5, 0.5) * ext
+            }
+          }
+        }
+        const angle = t * spin + yaw
         const cosA = Math.cos(angle)
         const sinA = Math.sin(angle)
         const step = sys.dt * clamp(dt * 60, 0.2, 2)

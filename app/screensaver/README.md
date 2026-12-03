@@ -22,6 +22,22 @@ Scenerna ritas på en vanlig 2D-canvas. Slemmöglet räknas på ett rutnät med 
 
 Färgpaletterna finns i [`_lib/util.ts`](_lib/util.ts).
 
+## Interaktion med musen
+
+Med **Mus: På** i panelen (standard) påverkar muspekaren, eller fingret på en pekskärm, mönstret. Varje scen reagerar på sitt eget sätt:
+
+| Scen | Rör musen | Håll in knappen |
+|---|---|---|
+| Flödesfält | Skapar en virvel som drar med sig partiklarna | Blåser bort partiklarna |
+| Fågelflock | Flocken flyr som från en rovfågel | Flocken samlas runt pekaren |
+| Attraktor | Vrider (vänster–höger) och lutar (upp–ned) formen | Slår partiklar ur banan, och de faller sedan tillbaka |
+| Slemmögel | Lägger ut doft som agenterna följer, så att nätverket ritar efter pekaren | Suddar ut nätverket och håller agenterna borta |
+| Klocka | Knuffar undan partiklarna, som sedan fjädrar tillbaka | Suger in partiklarna i en virvel |
+
+Effekten släpper några sekunder efter att musen slutat röra sig, så att skärmsläckaren går tillbaka till sitt eget mönster. Ett snabbt klick eller tryck öppnar fortfarande panelen. Att dra eller hålla in räknas som interaktion. Med **Av** ignoreras musen helt.
+
+Motorn följer pekaren och delar dess läge med scenen (`Pointer` i [`_lib/types.ts`](_lib/types.ts)). Varje scen bestämmer själv vad den gör med den.
+
 ## Scenbyte
 
 - Med **Växla** (standard) byter skärmsläckaren till en slumpad annan scen med jämna mellanrum: var 2, 5 (standard), 10 eller 30 minut, eller aldrig. Bytet tonar ut och in.
@@ -33,7 +49,7 @@ Motorn som sköter loopen, scenbyten och storleksändringar finns i [`_lib/engin
 
 ## Styrning
 
-Panelen öppnas med **H** eller ett klick/tryck på skärmen. Där väljer man scen, färger och hur ofta scenen byts, och där finns knappar för nästa scen, ny variant, paus och helskärm.
+Panelen öppnas med **H** eller ett snabbt klick/tryck på skärmen. Där väljer man scen, färger, om musen ska påverka mönstret och hur ofta scenen byts, och där finns knappar för nästa scen, ny variant, paus och helskärm.
 
 | Tangent | Gör |
 |---|---|
@@ -55,11 +71,13 @@ Inställningarna sparas i adressen, så man kan bokmärka en färdig uppsättnin
 | `scene` | `?scene=physarum` | Visa bara den scenen (`flow`, `boids`, `attractor`, `physarum`, `clock`) |
 | `palette` | `?palette=ember` | Fast palett (`aurora`, `ember`, `ocean`, `neon`, `moon`, `forest`, `sunset`) |
 | `min` | `?min=10` | Minuter mellan scenbyten, `0` = byt aldrig |
+| `mouse` | `?mouse=0` | Stäng av musinteraktionen (den är på som standard) |
 
 Exempel: `stefaneklund.se/screensaver?scene=clock&palette=moon`.
 
 ## Lägga till en scen
 
-1. Skapa en fil i `_lib/scenes/` som exporterar ett `SceneDef` (id, namn och `create()` som returnerar ett objekt med `frame(dt, t)`).
+1. Skapa en fil i `_lib/scenes/` som exporterar ett `SceneDef` (id, namn och `create()` som returnerar ett objekt med `frame(dt, t)`). Läs `pointer` från `create()` om scenen ska reagera på musen.
 2. Lägg till id:t i `SceneId` i `_lib/types.ts` och scenen i listan `SCENES` i `_lib/engine.ts`.
-3. Uppdatera tabellerna ovan.
+3. Lägg till en hjälptext för musen i `MOUSE_HELP` i `_components/screensaver.tsx`.
+4. Uppdatera tabellerna ovan.

@@ -10,7 +10,7 @@ import { clamp, hexToRgb, rand } from '../util'
 export const physarum: SceneDef = {
   id: 'physarum',
   name: 'Slemmögel',
-  create({ ctx, w, h, palette }: SceneContext) {
+  create({ ctx, w, h, palette, pointer }: SceneContext) {
     // About 200k grid cells regardless of screen size (CPU-bound, so this sets the cost).
     const k = Math.max(1, Math.sqrt((w * h) / 200_000))
     const gw = Math.max(64, Math.round(w / k))
@@ -72,7 +72,36 @@ export const physarum: SceneDef = {
       return trail[xi + yi * gw]
     }
 
+    // Pointer: lays down scent the agents follow; held down it wipes the trail clean instead.
+    const touch = () => {
+      if (!pointer.active) return
+      const cx = (pointer.x / w) * gw
+      const cy = (pointer.y / h) * gh
+      const r = Math.round((pointer.down ? 60 : 16) / k)
+      for (let oy = -r; oy <= r; oy++) {
+        for (let ox = -r; ox <= r; ox++) {
+          const d2 = ox * ox + oy * oy
+          if (d2 > r * r) continue
+          const x = Math.round(cx + ox)
+          const y = Math.round(cy + oy)
+          if (x < 0 || y < 0 || x >= gw || y >= gh) continue
+          const i = x + y * gw
+          if (pointer.down) trail[i] = 0
+          else trail[i] += 25 * (1 - d2 / (r * r))
+        }
+      }
+      // Held down: agents inside the circle turn and flee, so the hole stays open.
+      if (pointer.down) {
+        for (let i = 0; i < n; i++) {
+          const dx = ax[i] - cx
+          const dy = ay[i] - cy
+          if (dx * dx + dy * dy < r * r) ah[i] = Math.atan2(dy, dx)
+        }
+      }
+    }
+
     const step = (t: number) => {
+      touch()
       const sa = angleBase + Math.sin((t / period) * Math.PI * 2) * angleSwing
       const turn = sa
       for (let i = 0; i < n; i++) {

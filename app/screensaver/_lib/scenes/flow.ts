@@ -9,7 +9,7 @@ import { clamp, clear, fade, rand, rgba } from '../util'
 export const flow: SceneDef = {
   id: 'flow',
   name: 'Flödesfält',
-  create({ ctx, w, h, palette }: SceneContext) {
+  create({ ctx, w, h, palette, pointer }: SceneContext) {
     const noise = createNoise3D()
     const n = Math.round(clamp((w * h) / 220, 2500, 10000))
     const x = new Float32Array(n)
@@ -41,6 +41,11 @@ export const flow: SceneDef = {
         ctx.lineWidth = 1
         const z = t * drift
         const f = dt * 60 * speed
+        const g = dt * 60
+        // Pointer: a whirlpool that also drags particles along; held down it blows them away.
+        const P = pointer
+        const R = Math.min(w, h) * 0.25
+        const live = P.active
         for (let c = 0; c < k; c++) {
           ctx.strokeStyle = colors[c]
           ctx.beginPath()
@@ -52,8 +57,24 @@ export const flow: SceneDef = {
             // Curl of a scalar field: v = (dN/dy, -dN/dx).
             const dy = (noise(X, Y + eps, z) - noise(X, Y - eps, z)) / (2 * eps)
             const dx = (noise(X + eps, Y, z) - noise(X - eps, Y, z)) / (2 * eps)
-            const nx = px + dy * f
-            const ny = py - dx * f
+            let nx = px + dy * f
+            let ny = py - dx * f
+            if (live) {
+              const ox = px - P.x
+              const oy = py - P.y
+              const d2 = ox * ox + oy * oy
+              if (d2 < R * R) {
+                const d = Math.sqrt(d2) || 1
+                const s = 1 - d / R
+                if (P.down) {
+                  nx += (ox / d) * s * 10 * g
+                  ny += (oy / d) * s * 10 * g
+                } else {
+                  nx += ((-oy / d) * 6 - (ox / d) * 1.2 + P.vx * 0.5) * s * g
+                  ny += ((ox / d) * 6 - (oy / d) * 1.2 + P.vy * 0.5) * s * g
+                }
+              }
+            }
             life[i] -= dt
             if (life[i] <= 0 || nx < 0 || nx > w || ny < 0 || ny > h) {
               spawn(i)

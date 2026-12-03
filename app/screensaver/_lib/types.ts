@@ -12,6 +12,23 @@ export interface Palette {
   colors: string[]
 }
 
+/**
+ * Mouse/touch position, shared by the engine and the current scene and updated in place.
+ * Scenes read it every frame and should ignore it while `active` is false.
+ */
+export interface Pointer {
+  /** Position in CSS pixels. */
+  x: number
+  y: number
+  /** Smoothed velocity in CSS pixels per frame. */
+  vx: number
+  vy: number
+  /** True when interaction is switched on and the pointer has moved recently. */
+  active: boolean
+  /** Mouse button or finger held down (only true while `active`). */
+  down: boolean
+}
+
 /** What a scene gets when it is created. A new scene is created on every scene change and resize. */
 export interface SceneContext {
   ctx: CanvasRenderingContext2D
@@ -19,6 +36,7 @@ export interface SceneContext {
   w: number
   h: number
   palette: Palette
+  pointer: Pointer
 }
 
 export interface Scene {
@@ -41,4 +59,6 @@ export interface Settings {
   palette: string | null
   /** Minutes between scene changes when cycling. */
   minutes: number
+  /** Whether the scenes react to the mouse or touch. */
+  interact: boolean
 }

@@ -9,7 +9,7 @@ import { clamp, clear, fade, rand, rgba } from '../util'
 export const boids: SceneDef = {
   id: 'boids',
   name: 'Fågelflock',
-  create({ ctx, w, h, palette }: SceneContext) {
+  create({ ctx, w, h, palette, pointer }: SceneContext) {
     const n = Math.round(clamp((w * h) / 2200, 300, 1000))
     const px = new Float32Array(n)
     const py = new Float32Array(n)
@@ -125,6 +125,22 @@ export const boids: SceneDef = {
             if (d2 < fearR * fearR) {
               const d = Math.sqrt(d2) || 1
               const s = (1 - d / fearR) * 0.6
+              fx += (dx / d) * s
+              fy += (dy / d) * s
+            }
+          }
+          // Pointer: another predator; held down it becomes food the flock swarms to.
+          if (pointer.active) {
+            const dx = x - pointer.x
+            const dy = y - pointer.y
+            const d2 = dx * dx + dy * dy
+            if (pointer.down) {
+              const d = Math.sqrt(d2) || 1
+              fx -= (dx / d) * 0.12
+              fy -= (dy / d) * 0.12
+            } else if (d2 < fearR * fearR * 1.6) {
+              const d = Math.sqrt(d2) || 1
+              const s = (1 - d / (fearR * 1.26)) * 0.8
               fx += (dx / d) * s
               fy += (dy / d) * s
             }
