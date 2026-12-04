@@ -93,7 +93,7 @@ Birgitta från Jobbtorget sitter i rutan i parken med sitt porträtt, klockan oc
 3. **Inför helgen:** sätt in kontanter, hemförsäkring, slitna kläder, ensamhet.
 4. **Långsiktigt:** bostadskön, nästa utbildning, plugga på den kurs man läser, gym.
 
-Resultatet av det man gör (lön, inbrott och så vidare) visas som korta meddelanden längst ner på kartan. Under Egons tur visas Egon i rutan.
+När man gör något inne på en plats svarar Birgitta överst i platsrutan, i stället för stadens beskrivning: gult när det gick bra (till exempel *Grattis! Du är anställd…*), mörkrött vid ett nej från en arbetsgivare och annars neutralt. Svaret ligger kvar tills man gör något nytt eller går därifrån. Det som händer ute på gatan (som tjuven utanför banken) och i helgen visas som korta meddelanden längst ner på kartan. Under Egons tur visas Egon i rutan.
 
 ## Egon
 

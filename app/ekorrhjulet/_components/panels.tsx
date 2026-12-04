@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { CLOTHES_NAME, HOURS_PER_WEEK, PLACES, RENT_EVERY, placeName } from '../_lib/data'
 import { actionsAt, clock, genitive, hasFridge, isExhausted, jobOf, kr, lycka, progress, status, trygghet, utveckling } from '../_lib/engine'
 import type { Action, GameState, PlaceId, Player } from '../_lib/types'
+import Birgitta from './birgitta'
 
 /** Shows how much a meter just moved, for a couple of seconds. The sidebar is re-mounted per player. */
 function useDelta(v: number) {
@@ -158,7 +159,21 @@ function useFocusOnOpen() {
 }
 
 /** The window that opens when you arrive at a place. */
-export function PlaceDialog({ s, place, onAction, onClose }: { s: GameState; place: PlaceId; onAction: (a: Action, amount?: number) => void; onClose: () => void }) {
+export type Tone = 'good' | 'bad' | 'neutral'
+
+export function PlaceDialog({
+  s,
+  place,
+  said,
+  onAction,
+  onClose,
+}: {
+  s: GameState
+  place: PlaceId
+  said: { lines: string[]; tone: Tone; key: number } | null
+  onAction: (a: Action, amount?: number) => void
+  onClose: () => void
+}) {
   const ref = useFocusOnOpen()
   const [asking, setAsking] = useState<Action | null>(null)
   const info = PLACES.find((x) => x.id === place)!
@@ -185,7 +200,7 @@ export function PlaceDialog({ s, place, onAction, onClose }: { s: GameState; pla
         <header className="dialog-head">
           <div>
             <h2 id="place-title">{placeName(place, s.settings.era)}</h2>
-            <p>{info.tagline}</p>
+            {!said && <p>{info.tagline}</p>}
           </div>
           <div className="dialog-meta">
             <span className="pill">{p.hoursLeft} h kvar</span>
@@ -197,6 +212,14 @@ export function PlaceDialog({ s, place, onAction, onClose }: { s: GameState; pla
               </span>
             )}
           </div>
+          {said && (
+            <div key={said.key} className={`said said-${said.tone}`} role="status">
+              <Birgitta />
+              <p>
+                <strong>Birgitta:</strong> {said.lines.join(' ')}
+              </p>
+            </div>
+          )}
         </header>
         {asking && (
           <AmountPicker

@@ -10,7 +10,7 @@ import { playSong, setTheme, sfx, stopMusic, type Sfx } from '../_lib/sound'
 import type { Action, GameState, PlaceId, PlayerSetup, Settings } from '../_lib/types'
 import Birgitta from './birgitta'
 import Board from './board'
-import { OverDialog, PlaceDialog, Sidebar, SummaryDialog, rentDueIn } from './panels'
+import { OverDialog, PlaceDialog, Sidebar, SummaryDialog, rentDueIn, type Tone } from './panels'
 import SettingsMenu from './settings-menu'
 import Start from './start'
 
@@ -21,6 +21,8 @@ export default function Game() {
   const [walking, setWalking] = useState<{ from: PlaceId; to: PlaceId; key: number } | null>(null)
   const [openPlace, setOpenPlace] = useState<PlaceId | null>(null)
   const [toasts, setToasts] = useState<{ id: number; text: string }[]>([])
+  // What Birgitta says at the top of the open place dialog after an action there (e.g. "you got the job").
+  const [said, setSaid] = useState<{ place: PlaceId; lines: string[]; tone: Tone; key: number } | null>(null)
   const [aiBusy, setAiBusy] = useState(false)
   const pending = useRef<GameState | null>(null)
   const toastId = useRef(0)
@@ -137,6 +139,7 @@ export default function Game() {
     play('click')
     if (p.location === id) {
       setOpenPlace(id)
+      setSaid(null)
       return
     }
     const h = travelHours(s, p, id)
@@ -160,6 +163,7 @@ export default function Game() {
       toast(next.log)
     }
     setOpenPlace(current(next).location)
+    setSaid(null)
   }
 
   const act = (a: Action, amount?: number) => {
@@ -168,8 +172,12 @@ export default function Game() {
     const next = perform(s, a.id, amount)
     const after = current(next)
     setS(next)
-    toast(next.log)
-    if (after.jobId !== before.jobId && after.jobId) play('job')
+    const hired = after.jobId !== before.jobId && !!after.jobId
+    const tone: Tone = hired ? 'good' : a.id.startsWith('apply') ? 'bad' : 'neutral'
+    // Inside a dialog the result is shown at its top; a toast at the bottom would be hidden behind it.
+    if (next.log.length && openPlace) setSaid({ place: openPlace, lines: next.log, tone, key: Date.now() })
+    else toast(next.log)
+    if (hired) play('job')
     else if (a.id.startsWith('work')) play('coin')
     else if (a.cost > 0 || a.id.startsWith('inst') || a.amount) play('buy')
     else play('click')
@@ -266,7 +274,7 @@ export default function Game() {
               )
             }
           />
-          {openPlace && <PlaceDialog s={s} place={openPlace} onAction={act} onClose={() => setOpenPlace(null)} />}
+          {openPlace && <PlaceDialog s={s} place={openPlace} said={said?.place === openPlace ? said : null} onAction={act} onClose={() => setOpenPlace(null)} />}
           <div className="toasts" aria-live="polite">
             {toasts.map((t) => (
               <div key={t.id} className="toast">
