@@ -33,6 +33,7 @@ function wishes(s: GameState): Plan[] {
     w('bostad', 'andrahand')
   }
   if (p.inkasso > 0 && money > p.inkasso) w('banken', 'payinkasso')
+  if ((p.rentArrears ?? 0) > 0 && money > 0) w('bostad', 'payarrears')
 
   // Best job he qualifies for, if better than the current one.
   const better = [...JOBS].reverse().find((j) => j.level > (job?.level ?? 0) && !meetsJob(s, p, j))

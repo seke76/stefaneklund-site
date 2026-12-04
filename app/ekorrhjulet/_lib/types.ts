@@ -91,6 +91,8 @@ export type Player = {
   inQueue: boolean
   queuePoints: number
   missedRents: number
+  rentCredit?: number // rent paid in advance at Bostadsbolaget (kr), used before cash and bank on rent day
+  rentArrears?: number // rent that couldn't be paid; pay at Bostadsbolaget before the next weekend or it goes to inkasso
   mortgage: number
   items: string[] // item ids
   insurance: boolean

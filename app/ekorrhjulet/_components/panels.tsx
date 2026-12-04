@@ -132,10 +132,10 @@ export function Sidebar({ s, p, onEndWeek, busy }: { s: GameState; p: Player; on
               <dd>{p.queuePoints} poäng</dd>
             </>
           )}
-          {(p.loan > 0 || p.csnDebt > 0 || p.inkasso > 0) && (
+          {(p.loan > 0 || p.csnDebt > 0 || p.inkasso > 0 || (p.rentArrears ?? 0) > 0) && (
             <>
               <dt>Skulder</dt>
-              <dd className="warn">{[p.loan && `lån ${kr(p.loan)}`, p.csnDebt && `CSN ${kr(p.csnDebt)}`, p.inkasso && `inkasso ${kr(p.inkasso)}`].filter(Boolean).join(', ')}</dd>
+              <dd className="warn">{[p.rentArrears && `hyra ${kr(p.rentArrears)}`, p.loan && `lån ${kr(p.loan)}`, p.csnDebt && `CSN ${kr(p.csnDebt)}`, p.inkasso && `inkasso ${kr(p.inkasso)}`].filter(Boolean).join(', ')}</dd>
             </>
           )}
         </dl>

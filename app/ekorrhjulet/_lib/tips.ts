@@ -30,9 +30,11 @@ export function birgittaTip(s: GameState): Tip {
         : 'Du har inte ätit något den här veckan. Ät på Bistron (eller smårätter på Puben) innan helgen.',
     )
   if (p.housing === 'soffa') return urgent('Du sover på en kompis soffa. Gå till Bostadsbolaget och hyr något nytt så fort du kan.')
-  if (rentIn <= 1 && money < p.rent) {
+  if ((p.rentArrears ?? 0) > 0)
+    return urgent(`Du är skyldig ${kr(p.rentArrears ?? 0)} i hyra. Betala på Bostadsbolaget före helgen, annars går det till inkasso med avgift.`)
+  if (rentIn <= 1 && money + (p.rentCredit ?? 0) < p.rent) {
     const when = rentIn === 0 ? 'i helgen' : 'nästa helg'
-    return urgent(`Hyran på ${kr(p.rent)} dras ${when} och du har bara ${kr(money)}. Jobba mer, annars går det till inkasso.`)
+    return urgent(`Hyran på ${kr(p.rent)} dras ${when} (plånboken först, sedan banken) och du har bara ${kr(money)}. Jobba mer, annars blir det hyresskuld.`)
   }
   if (p.inkasso > 0) return urgent(`Du har ${kr(p.inkasso)} hos inkasso. Betala på banken när du kan, hälften av lönen försvinner tills dess.`)
   if (p.health < 40) return urgent('Du är trött. Vila hemma i Lägenheten eller träna på Gymmet, annars kan du bli sjuk.')

@@ -191,7 +191,7 @@ export function lycka(s: GameState, p: Player): number {
 }
 
 export const netWorth = (p: Player) =>
-  p.cash + p.bank + p.indexFund + p.techStock + (p.housing === 'bostadsratt' ? BRF_PRICE : 0) - p.mortgage - p.loan - p.csnDebt - p.inkasso
+  p.cash + p.bank + p.indexFund + p.techStock + (p.housing === 'bostadsratt' ? BRF_PRICE : 0) - p.mortgage - p.loan - p.csnDebt - p.inkasso - (p.rentArrears ?? 0) + (p.rentCredit ?? 0)
 
 export type Progress = { money: number; education: number; career: number; relations: number; happiness: number; total: number }
 
@@ -280,6 +280,15 @@ export function moveTo(state: GameState, to: PlaceId): GameState {
 }
 
 /* ---------- Actions ---------- */
+
+/** Pays a bill from the wallet first, then the bank. Returns what couldn't be paid. */
+function settle(p: Player, amount: number): number {
+  const fromCash = Math.min(p.cash, amount)
+  p.cash -= fromCash
+  const fromBank = Math.min(p.bank, amount - fromCash)
+  p.bank -= fromBank
+  return amount - fromCash - fromBank
+}
 
 function pay(p: Player, amount: number): boolean {
   if (amount <= 0) return true
@@ -459,11 +468,35 @@ export function actionsAt(s: GameState): Action[] {
     case 'bostad': {
       if (p.housing === 'soffa') {
         const first = price(s, HOUSING.andrahand.rent)
-        add({ id: 'andrahand', label: `Hyr en andrahandsetta (${kr(first)}/mån)`, hours: 2, cost: first, note: 'Första månaden betalas direkt' })
+        add({ id: 'andrahand', group: 'Boende', label: `Hyr en andrahandsetta (${kr(first)}/mån)`, hours: 2, cost: first, note: 'Första månaden betalas direkt' })
       }
-      add({ id: 'queue', label: 'Ställ dig i bostadskön', hours: 0.5, cost: 0, note: '1 köpoäng per vecka', disabled: p.inQueue ? `Du står i kön (${p.queuePoints} poäng)` : undefined })
+      const arrears = p.rentArrears ?? 0
+      if (arrears > 0)
+        add({
+          id: 'payarrears',
+          group: 'Hyran',
+          label: `Betala hyresskulden ${kr(arrears)}`,
+          hours: 0,
+          cost: 0,
+          note: 'Från plånboken först, sedan banken. Annars inkasso i helgen.',
+          disabled: p.cash + p.bank <= 0 ? 'Inga pengar' : undefined,
+        })
+      if (p.housing !== 'soffa') {
+        const credit = p.rentCredit ?? 0
+        add({
+          id: 'prepay',
+          group: 'Hyran',
+          label: `Betala nästa hyra i förskott (${kr(p.rent)})`,
+          hours: 0,
+          cost: 0,
+          note: `Från plånboken först, sedan banken${credit > 0 ? ` · ${kr(credit)} betalt redan` : ''}`,
+          disabled: credit >= p.rent * 3 ? 'Tre hyror räcker i förskott' : p.cash + p.bank < p.rent ? 'Du har inte råd' : undefined,
+        })
+      }
+      add({ id: 'queue', group: 'Boende', label: 'Ställ dig i bostadskön', hours: 0.5, cost: 0, note: '1 köpoäng per vecka', disabled: p.inQueue ? `Du står i kön (${p.queuePoints} poäng)` : undefined })
       add({
         id: 'hyresratt',
+        group: 'Boende',
         label: `Skriv kontrakt på en hyresrätt (${kr(price(s, HOUSING.hyresratt.rent))}/mån)`,
         hours: 1,
         cost: 0,
@@ -473,6 +506,7 @@ export function actionsAt(s: GameState): Action[] {
       const down = price(s, BRF_PRICE * BRF_DOWN)
       add({
         id: 'brf',
+        group: 'Boende',
         label: `Köp bostadsrätt (${kr(price(s, BRF_PRICE))})`,
         hours: 2,
         cost: 0,
@@ -629,13 +663,20 @@ export function perform(state: GameState, id: string, amount?: number): GameStat
       p.loan -= amt
       say(p.loan === 0 ? 'Lånet är betalt!' : `Du betalade av ${kr(amt)}. Kvar: ${kr(p.loan)}.`)
       break
+    case 'prepay':
+      settle(p, p.rent)
+      p.rentCredit = (p.rentCredit ?? 0) + p.rent
+      say(`Hyran är betald i förskott. Du har ${kr(p.rentCredit)} tillgodo hos Bostadsbolaget.`)
+      break
+    case 'payarrears': {
+      const left = settle(p, p.rentArrears ?? 0)
+      p.rentArrears = left
+      if (left === 0) p.missedRents = Math.max(0, p.missedRents - 1)
+      say(left === 0 ? 'Hyresskulden är betald. Ingen inkasso den här gången.' : `Du betalade det du hade. Kvar: ${kr(left)}.`)
+      break
+    }
     case 'payinkasso': {
-      const fromCash = Math.min(p.cash, p.inkasso)
-      p.cash -= fromCash
-      p.inkasso -= fromCash
-      const fromBank = Math.min(p.bank, p.inkasso)
-      p.bank -= fromBank
-      p.inkasso -= fromBank
+      p.inkasso = settle(p, p.inkasso)
       if (p.inkasso === 0) p.missedRents = 0
       say(p.inkasso === 0 ? 'Inkassoskulden är betald. Puh.' : `Kvar att betala: ${kr(p.inkasso)}.`)
       break
@@ -881,16 +922,27 @@ export function endTurn(state: GameState): GameState {
     return i.weeksLeft > 0
   })
 
-  // Rent every fourth week
+  // Rent arrears from an earlier weekend that weren't paid at Bostadsbolaget go to inkasso, with a fee.
+  if ((p.rentArrears ?? 0) > 0) {
+    const fee = price(s, 180)
+    p.inkasso += (p.rentArrears ?? 0) + fee
+    add(`Hyresskulden gick till inkasso (+${kr(fee)} i avgift)`, -fee, 'bad')
+    p.rentArrears = 0
+  }
+
+  // Rent every fourth week: from advance payments first, then the wallet, then the bank.
   if (s.week % RENT_EVERY === 0 && p.housing !== 'soffa') {
     const mortgageInterest = p.housing === 'bostadsratt' ? round((p.mortgage * rates.mortgage) / 12) : 0
     const due = p.rent + mortgageInterest
-    const unpaid = charge(due)
+    const fromCredit = Math.min(p.rentCredit ?? 0, due)
+    p.rentCredit = (p.rentCredit ?? 0) - fromCredit
+    const unpaid = charge(due - fromCredit)
     add(p.housing === 'bostadsratt' ? 'Avgift och bolåneränta' : 'Hyra', -due, 'neutral')
+    if (fromCredit > 0) add(`Betalt i förskott: ${kr(fromCredit)}`, undefined, 'good')
     if (unpaid > 0) {
-      p.inkasso += unpaid
+      p.rentArrears = (p.rentArrears ?? 0) + unpaid
       p.missedRents += 1
-      add(`Du kunde inte betala ${kr(unpaid)}. Ärendet går till inkasso.`, undefined, 'bad')
+      add(`Du saknade ${kr(unpaid)}. Betala hyresskulden på Bostadsbolaget före nästa helg, annars går den till inkasso.`, undefined, 'bad')
       if (p.missedRents >= 2 && p.housing !== 'bostadsratt') {
         p.housing = 'soffa'
         p.rent = 0

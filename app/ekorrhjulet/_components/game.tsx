@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { playAiTurn } from '../_lib/ai'
-import { clock, current, endTurn, genitive, moveTo, newGame, perform, progress, travelHours } from '../_lib/engine'
+import { clock, current, endTurn, genitive, kr, moveTo, newGame, perform, progress, travelHours } from '../_lib/engine'
 import { addBest, clearGame, downloadSave, loadGame, loadPrefs, parseSave, saveGame, savePrefs, type Prefs } from '../_lib/save'
 import { HOURS_PER_WEEK } from '../_lib/data'
 import { birgittaGreeting, birgittaTip } from '../_lib/tips'
@@ -225,7 +225,18 @@ export default function Game() {
         <span className="logo">{pixel ? 'EKORRHJULET' : 'Ekorrhjulet'}</span>
         <span className="pill">Vecka {s.week}{s.settings.weekCap ? ` av ${s.settings.weekCap}` : ''}</span>
         {p.housing !== 'soffa' && (
-          <span className={`pill${rentDueIn(s) === 0 ? ' pill-warn' : ''}`}>{rentDueIn(s) === 0 ? 'Hyran dras i helgen' : `Hyran om ${rentDueIn(s)} v`}</span>
+          <span
+            className={`pill${(p.rentArrears ?? 0) > 0 || (rentDueIn(s) === 0 && (p.rentCredit ?? 0) < p.rent) ? ' pill-warn' : ''}`}
+            title="Hyran dras från förskott, sedan plånboken och sist banken"
+          >
+            {(p.rentArrears ?? 0) > 0
+              ? `Hyresskuld ${kr(p.rentArrears ?? 0)}`
+              : (p.rentCredit ?? 0) >= p.rent && p.rent > 0
+                ? 'Hyran förskottsbetald'
+                : rentDueIn(s) === 0
+                  ? 'Hyran dras i helgen'
+                  : `Hyran om ${rentDueIn(s)} v`}
+          </span>
         )}
         <span className="pill" style={{ ['--c' as string]: p.color }}>
           <span className="dot" style={{ background: p.color }} /> {genitive(p.name)} tur
