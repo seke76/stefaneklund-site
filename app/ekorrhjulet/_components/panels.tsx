@@ -279,7 +279,7 @@ export function PlaceDialog({
         </div>
         <footer className="dialog-foot">
           <button type="button" className="btn" onClick={onClose}>
-            Gå ut på gatan
+            {p.hoursLeft < 0.5 ? 'Gå ut och ta helg' : 'Gå ut på gatan'}
           </button>
         </footer>
       </div>

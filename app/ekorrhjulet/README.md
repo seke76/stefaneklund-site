@@ -53,7 +53,7 @@ flowchart LR
 - **Veckan:** spelaren klickar på en byggnad. Pjäsen går dit längs vägen (restiden dras), och platsens fönster öppnas med allt man kan göra där. Varje knapp visar tid, pris och effekt, och det som inte går visar varför. Platsfönstret är brett med knapparna i ett rutnät och skrollar inte; *Gå ut på gatan* syns alltid. Kurser och prylar visas som ett kort med två val: *Betala* eller *CSN-lån*, *Köp* eller *Avbetala*.
 - **Banken frågar hur mycket:** *Sätt in*, *Ta ut*, *Låna*, *Betala av* och köp/sälj av fonder öppnar en beloppsväljare med snabbval, *Allt*, eget belopp och reglage. Plånbok och bank visas tydligt, både i fönstrets topp och i väljaren. Alla platsfönster visar *Plånbok X kr*.
 - **Platsfönstret** täcker bara kartan på datorn, så sidopanelen syns hela tiden. När en mätare eller ett mål ändras glider stapeln, lyser upp och visar en kort etikett som *+4* eller *−2*.
-- **När timmarna tar slut** (mindre än en halvtimme kvar) går spelet automatiskt till helgen efter en kort paus. Man kan också avsluta veckan tidigare själv.
+- **När timmarna tar slut** (mindre än en halvtimme kvar) går spelet automatiskt till helgen efter en kort paus. Man kan också avsluta veckan tidigare själv. Är man inne på en plats när tiden tar slut, eller hinner precis fram dit, får man göra klart det som inte tar tid (köp, bank, betalningar). Birgitta säger det överst i rutan, knappen heter *Gå ut och ta helg*, och helgen börjar när man går ut.
 - **Helgen:** en sammanfattning per spelare med lön, utgifter, helgaktivitet, veckans händelse och ställningen.
 
 ## Regler i korthet

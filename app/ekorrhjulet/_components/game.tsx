@@ -14,6 +14,9 @@ import { OverDialog, PlaceDialog, Sidebar, SummaryDialog, rentDueIn, type Tone }
 import SettingsMenu from './settings-menu'
 import Start from './start'
 
+/** Birgitta in a place dialog when the week's hours have run out. */
+const LAST = 'Veckans timmar är slut, men du hann fram! Det som inte tar tid (köp, bank, betalningar) kan du göra här. När du går ut blir det helg.'
+
 export default function Game() {
   const [s, setS] = useState<GameState | null>(null)
   const [saved, setSaved] = useState<GameState | null>(null)
@@ -110,8 +113,9 @@ export default function Game() {
   )
 
   // When the week's hours are used up, go straight to the weekend (after a short pause to read the last result).
+  // Not while a place is open: whoever made it inside may finish errands that take no time; leaving starts the weekend.
   useEffect(() => {
-    if (!s || s.summary || s.over || aiBusy || walking) return
+    if (!s || s.summary || s.over || aiBusy || walking || openPlace) return
     const p = current(s)
     if (p.ai || p.hoursLeft >= 0.5) return
     const t = setTimeout(() => {
@@ -122,7 +126,7 @@ export default function Game() {
       toast(next.log)
     }, 1400)
     return () => clearTimeout(t)
-  }, [s, walking, aiBusy, play, toast])
+  }, [s, walking, aiBusy, openPlace, play, toast])
 
   // A player's week is "fresh" until they do something: Birgitta greets them instead of warning.
   const [fresh, setFresh] = useState(true)
@@ -162,8 +166,9 @@ export default function Game() {
       play('thief')
       toast(next.log)
     }
-    setOpenPlace(current(next).location)
-    setSaid(null)
+    const p = current(next)
+    setOpenPlace(p.location)
+    setSaid(p.hoursLeft < 0.5 ? { place: p.location, lines: [LAST], tone: 'neutral', key: Date.now() } : null)
   }
 
   const act = (a: Action, amount?: number) => {
@@ -175,13 +180,14 @@ export default function Game() {
     const hired = after.jobId !== before.jobId && !!after.jobId
     const tone: Tone = hired ? 'good' : a.id.startsWith('apply') ? 'bad' : 'neutral'
     // Inside a dialog the result is shown at its top; a toast at the bottom would be hidden behind it.
-    if (next.log.length && openPlace) setSaid({ place: openPlace, lines: next.log, tone, key: Date.now() })
+    const lines = after.hoursLeft < 0.5 && openPlace ? [...next.log, LAST] : next.log
+    if (lines.length && openPlace) setSaid({ place: openPlace, lines, tone, key: Date.now() })
     else toast(next.log)
     if (hired) play('job')
     else if (a.id.startsWith('work')) play('coin')
     else if (a.cost > 0 || a.id.startsWith('inst') || a.amount) play('buy')
     else play('click')
-    if (after.hoursLeft < 0.5) toast(['Veckan är slut! Nu blir det helg.'])
+    if (after.hoursLeft < 0.5 && !openPlace) toast(['Veckan är slut! Nu blir det helg.'])
   }
 
   const endWeek = () => {
