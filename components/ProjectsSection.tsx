@@ -36,9 +36,10 @@ const projects: Project[] = [
   {
     num: '04',
     name: 'EKORRHJULET',
-    desc: 'Ett livsspel i 90-talsanda. Varje vecka har 60 timmar att fördela mellan jobb, plugg, mat och nöje. 1–4 spelare vid samma skärm, med datorspelaren Egon som motståndare och egen chiptune-musik.',
+    desc: 'Ett livsspel i 90-talsanda. Varje vecka har 60 timmar att fördela mellan jobb, plugg, mat och nöje. 1–4 spelare vid samma skärm, med datorspelaren Egon som motståndare och egen chiptune-musik. Spelas bäst på dator.',
     link: 'stefaneklund.se/ekorrhjulet',
-    status: 'wip',
+    href: '/ekorrhjulet',
+    status: 'live',
   },
   {
     num: '05',
