@@ -1961,3 +1961,49 @@ input {
     animation: none;
   }
 }
+
+/* Jobbtorget: filter row and the career-step badge on each job. */
+.job-filter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px;
+}
+.job-filter h3 {
+  margin: 0 6px 0 0 !important;
+}
+.job-filter button,
+.job-filter select {
+  font: inherit;
+  font-size: 20px;
+  padding: 1px 10px;
+  border: 2px solid rgba(255, 255, 255, 0.6);
+  background: transparent;
+  color: #c9d3ff;
+  cursor: pointer;
+}
+.job-filter select option {
+  background: #1a1a2e;
+  color: #fff;
+}
+.job-filter .is-on {
+  background: #f2c94c;
+  border-color: #f2c94c;
+  color: #1a1a2e;
+}
+.action-label .step {
+  display: inline-block;
+  min-width: 1.3em;
+  margin-right: 8px;
+  padding: 0 2px;
+  background: #f2c94c;
+  color: #1a1a2e;
+  text-align: center;
+}
+.action:disabled .action-label .step {
+  background: #6b7099;
+}
+.theme-pixelstaden .dialog.place .action.is-mine:disabled {
+  border-color: #f2c94c;
+  opacity: 1;
+}

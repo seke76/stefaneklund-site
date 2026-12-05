@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { CLOTHES_NAME, HOURS_PER_WEEK, PLACES, RENT_EVERY, placeName } from '../_lib/data'
+import { CLOTHES_NAME, HOURS_PER_WEEK, JOBS, PLACES, RENT_EVERY, placeName } from '../_lib/data'
 import { actionsAt, clock, genitive, hasFridge, jobOf, kr, lycka, progress, status, trygghet, utveckling } from '../_lib/engine'
 import type { Action, GameState, PlaceId, Player } from '../_lib/types'
 import Birgitta from './birgitta'
@@ -100,7 +100,7 @@ export function Sidebar({ s, p, onEndWeek, busy }: { s: GameState; p: Player; on
         <h3>Behovstrappan</h3>
         <Bar label="Hälsa" value={p.health} color={p.health < 40 ? '#E5484D' : '#4E9E3A'} hint={`${Math.round(p.health)}`} />
         <Bar label="Trygghet" value={trygghet(p)} color="#2B9C8F" hint={`${trygghet(p)}`} />
-        <Bar label="Relationer" value={p.relations} color="#FF7AB0" hint={`${Math.round(p.relations)}${p.partner ? ' · partner' : ''}`} />
+        <Bar label="Relationer" value={p.relations} color="#FF7AB0" hint={`${Math.round(p.relations)}`} />
         <Bar label="Status" value={status(s, p)} color="#6EC1FF" hint={`${status(s, p)}`} />
         <Bar label="Utveckling" value={utveckling(p)} color="#FFB020" hint={`${utveckling(p)}`} />
         <Bar label="Lycka" value={lycka(s, p)} color="#B48CF2" hint={`${lycka(s, p)}`} />
@@ -126,6 +126,12 @@ export function Sidebar({ s, p, onEndWeek, busy }: { s: GameState; p: Player; on
           <dd>
             {p.experience} v · pålitlighet {p.dependability}
           </dd>
+          {p.partner && (
+            <>
+              <dt>Kärlek</dt>
+              <dd>Du har en partner</dd>
+            </>
+          )}
           {p.inQueue && (
             <>
               <dt>Bostadskö</dt>
@@ -160,6 +166,7 @@ function useFocusOnOpen() {
 
 /** The window that opens when you arrive at a place. */
 export type Tone = 'good' | 'bad' | 'neutral'
+type JobFilter = 'alla' | 'kan' | PlaceId
 
 export function PlaceDialog({
   s,
@@ -187,7 +194,22 @@ export function PlaceDialog({
     if (card) card.alt = a
     else cards.push({ group: a.group ?? '', main: a })
   }
+  // Jobbtorget: filter the career ladder by "can apply now" or by employer.
+  const [jobFilter, setJobFilter] = useState<JobFilter>('alla')
+  const jobOfAction = (a: Action) => (a.id.startsWith('apply:') ? JOBS.find((j) => j.id === a.id.slice(6)) : undefined)
+  const employers = [...new Set(JOBS.map((j) => j.place))]
+  const shown = cards.filter(({ main }) => {
+    const j = jobOfAction(main)
+    if (!j || jobFilter === 'alla') return true
+    if (jobFilter === 'kan') return !main.disabled || j.id === p.jobId
+    return j.place === jobFilter
+  })
   const groups = [...new Set(cards.map((c) => c.group))]
+  const myStep = jobOf(p)?.level ?? 0
+  const idle =
+    place === 'jobbtorget'
+      ? `Siffran är karriärsteget, 1–9. Du är på steg ${myStep} och ditt mål är steg ${s.settings.goals.career}. Högre steg kräver utbildning, erfarenhet och finare kläder.`
+      : info.tagline
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && (asking ? setAsking(null) : onClose())
     window.addEventListener('keydown', onKey)
@@ -215,7 +237,7 @@ export function PlaceDialog({
                   <strong>Birgitta:</strong> {said.lines.join(' ')}
                 </>
               ) : (
-                info.tagline
+                idle
               )}
             </p>
           </div>
@@ -235,9 +257,33 @@ export function PlaceDialog({
         <div className="actions" hidden={!!asking}>
           {groups.map((g) => (
             <section key={g} className="action-group">
-              {g && <h3>{g}</h3>}
+              {g === 'Lediga jobb' ? (
+                <div className="job-filter" role="group" aria-label="Visa jobb">
+                  <h3>Jobb</h3>
+                  {(['alla', 'kan'] as const).map((f) => (
+                    <button key={f} type="button" className={jobFilter === f ? 'is-on' : ''} aria-pressed={jobFilter === f} onClick={() => setJobFilter(f)}>
+                      {f === 'alla' ? 'Alla' : 'Kan sökas nu'}
+                    </button>
+                  ))}
+                  <select
+                    aria-label="Arbetsgivare"
+                    className={jobFilter !== 'alla' && jobFilter !== 'kan' ? 'is-on' : ''}
+                    value={jobFilter !== 'alla' && jobFilter !== 'kan' ? jobFilter : ''}
+                    onChange={(e) => setJobFilter((e.target.value || 'alla') as JobFilter)}
+                  >
+                    <option value="">Alla arbetsgivare</option>
+                    {employers.map((id) => (
+                      <option key={id} value={id}>
+                        {placeName(id, s.settings.era)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              ) : (
+                g && <h3>{g}</h3>
+              )}
               <div className="action-grid">
-                {cards
+                {shown
                   .filter((c) => c.group === g)
                   .map(({ main, alt }) =>
                     alt ? (
@@ -260,8 +306,21 @@ export function PlaceDialog({
                         </div>
                       </div>
                     ) : (
-                      <button key={main.id} type="button" className="action" disabled={!!main.disabled} onClick={() => choose(main)}>
-                        <span className="action-label">{main.label}</span>
+                      <button
+                        key={main.id}
+                        type="button"
+                        className={`action${jobOfAction(main)?.id === p.jobId ? ' is-mine' : ''}`}
+                        disabled={!!main.disabled}
+                        onClick={() => choose(main)}
+                      >
+                        <span className="action-label">
+                          {jobOfAction(main) && (
+                            <span className="step" title="Karriärsteg">
+                              {jobOfAction(main)!.level}
+                            </span>
+                          )}
+                          {main.label}
+                        </span>
                         <span className="action-cost">
                           {main.hours > 0 && <span>{main.hours} h</span>}
                           {main.cost > 0 && <span>{kr(main.cost)}</span>}

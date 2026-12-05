@@ -344,16 +344,18 @@ export function actionsAt(s: GameState): Action[] {
     }
     case 'jobbtorget': {
       const closed = hour >= 17 ? 'Stängt efter 17:00' : undefined
+      // Every job on the career ladder, the player's own included, with the wage even when it can't be applied for yet.
       for (const j of JOBS) {
-        if (j.id === p.jobId) continue
+        const wage = `${kr(price(s, j.wage))}/h`
+        const why = j.id === p.jobId ? 'ditt jobb nu' : meetsJob(s, p, j)
         add({
           id: `apply:${j.id}`,
           group: 'Lediga jobb',
           label: `${j.name[era]} · ${placeName(j.place, era)}`,
           hours: 1,
           cost: 0,
-          note: `${kr(price(s, j.wage))}/h · nivå ${j.level}`,
-          disabled: closed ?? meetsJob(s, p, j),
+          note: wage,
+          disabled: why ? `${wage} · ${why.charAt(0).toLowerCase()}${why.slice(1)}` : closed,
         })
       }
       if (job) add({ id: 'quit', group: 'Ditt jobb', label: `Säg upp dig som ${job.name[era].toLowerCase()}`, hours: 0.5, cost: 0 })
