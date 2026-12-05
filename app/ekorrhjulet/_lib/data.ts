@@ -92,7 +92,7 @@ export const ITEMS: Record<Era, Item[]> = {
     { id: 'mobil', name: 'Mobiltelefon (stor)', price: 15000, place: 'pryl', status: 12 },
     { id: 'tv', name: 'Färg-tv med text-tv', price: 8000, place: 'pryl', status: 5, happy: 4 },
     { id: 'video', name: 'Videobandspelare', price: 6000, place: 'pryl', status: 4, happy: 5 },
-    { id: 'cykel', name: 'Tiväxlad cykel', price: 5000, place: 'pryl', status: 3, travel: 0.25 },
+    { id: 'cykel', name: 'Tioväxlad cykel', price: 5000, place: 'pryl', status: 3, travel: 0.25 },
     { id: 'soffa', name: 'Soffa i manchester', price: 7000, place: 'mobel', status: 4, rest: 1 },
     { id: 'sang', name: 'Vattensäng', price: 6000, place: 'mobel', status: 3, rest: 1 },
     { id: 'lampa', name: 'Lavalampa', price: 400, place: 'mobel', status: 1, happy: 1 },
