@@ -32,10 +32,10 @@ export default function ContactSection() {
             <span className="cl-label">EMAIL</span>
             stefan@stefaneklund.se
           </a>
-          <a className="contact-line" href="https://linkedin.com/in/stefaneklund" target="_blank" rel="noreferrer">
+          <a className="contact-line" href="https://www.linkedin.com/in/steklund/" target="_blank" rel="noreferrer">
             <span className="cl-icon">in</span>
             <span className="cl-label">LINKEDIN</span>
-            /in/stefaneklund
+            /in/steklund
           </a>
           <a className="contact-line" href="https://github.com/stefaneklund" target="_blank" rel="noreferrer">
             <span className="cl-icon">&lt;/&gt;</span>
