@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { logError } from '@/lib/stats'
-import { SESSION_COOKIE, SESSION_DAYS, STATE_COOKIE, authConfig, cookieOptions, makeSession, safeEqual } from '../_lib/session'
+import { SESSION_COOKIE, SESSION_DAYS, STATE_COOKIE, authConfig, cookieOptions, makeSession, noTrackCookie, safeEqual } from '../_lib/session'
 
 /**
  * Step 2: GitHub sends the browser back with a code. Check `state`, swap the code for a token,
@@ -39,6 +39,7 @@ export async function GET(req: NextRequest) {
     if (!login || login.toLowerCase() !== cfg.user) return done('/admin?error=denied')
     const res = done('/admin')
     res.cookies.set(SESSION_COOKIE, makeSession(login, cfg.key), cookieOptions(SESSION_DAYS * 24 * 60 * 60))
+    res.cookies.set(...noTrackCookie) // don't count the owner's own visits from this browser
     return res
   } catch (e) {
     await logError('site', 'admin login', e)

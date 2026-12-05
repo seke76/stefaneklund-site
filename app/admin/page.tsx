@@ -1,6 +1,8 @@
 import { logout } from './actions'
 import { Bars, Kpi, Share, Status, num, pct } from './_components/ui'
 import { loadDashboard, type Dashboard } from './_lib/data'
+import { cookies } from 'next/headers'
+import { NO_TRACK_COOKIE } from '@/lib/stats'
 import { authConfig, verifySession } from './_lib/session'
 
 type Props = { searchParams: Promise<{ d?: string; error?: string }> }
@@ -146,11 +148,18 @@ function Whenworks({ d }: { d: Dashboard }) {
   )
 }
 
-function Site({ d }: { d: Dashboard }) {
+function Site({ d, counted }: { d: Dashboard; counted: boolean }) {
   return (
     <section>
       <div className="sec-head">
         <h2>Hemsidan</h2>
+        {counted ? (
+          <a className="small" href="/admin/notrack">
+            Räkna inte mina besök i den här webbläsaren
+          </a>
+        ) : (
+          <span className="small muted">Dina besök i den här webbläsaren räknas inte</span>
+        )}
       </div>
       <div className="grid-3">
         <Bars title="Besök på stefaneklund.se per dag" dates={d.dates} values={d.site.view_home.daily} />
@@ -230,6 +239,7 @@ export default async function AdminPage({ searchParams }: Props) {
   if (!user) return <Login error={error} />
   const days = RANGES.includes(Number(dParam)) ? Number(dParam) : 30
   const d = await loadDashboard(days)
+  const counted = !(await cookies()).has(NO_TRACK_COOKIE)
   return (
     <main className="wrap">
       <header className="top">
@@ -255,7 +265,7 @@ export default async function AdminPage({ searchParams }: Props) {
       <Health d={d} />
       <Whenworks d={d} />
       <VemLjuger d={d} />
-      <Site d={d} />
+      <Site d={d} counted={counted} />
       <Errors d={d} />
     </main>
   )

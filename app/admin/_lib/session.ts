@@ -1,6 +1,7 @@
 import { createHmac, timingSafeEqual } from 'node:crypto'
 import { cookies } from 'next/headers'
 import { cache } from 'react'
+import { NO_TRACK_COOKIE, NO_TRACK_DAYS } from '@/lib/stats'
 
 /**
  * Admin login: "Sign in with GitHub", and only the GitHub account in ADMIN_GITHUB_USER gets in.
@@ -64,3 +65,10 @@ export const verifySession = cache(async (): Promise<string | null> => {
   const user = readSession((await cookies()).get(SESSION_COOKIE)?.value, cfg.key)
   return user === cfg.user ? user : null
 })
+
+/** The "don't count my visits" cookie. Site-wide so /api/hit sees it; unsigned since it only hides the sender. */
+export const noTrackCookie = [
+  NO_TRACK_COOKIE,
+  '1',
+  { ...cookieOptions(NO_TRACK_DAYS * 24 * 60 * 60), path: '/' },
+] as const

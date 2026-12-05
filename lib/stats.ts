@@ -14,6 +14,13 @@ const ERRORS_KEY = 'st:errors'
 const MAX_ERRORS = 50
 const ERRORS_TTL = 90 * 24 * 60 * 60
 
+/**
+ * Set in the owner's browser on admin login (and from the admin page). /api/hit skips page views
+ * from a browser that carries it, so the owner's own visits aren't counted. Holds no data.
+ */
+export const NO_TRACK_COOKIE = 'no_track'
+export const NO_TRACK_DAYS = 400 // the longest browsers keep a cookie
+
 const key = (app: AppId, metric: string, day: string) => `st:${app}:${metric}:${day}`
 
 /** Today's date in Stockholm as yyyy-mm-dd. */
