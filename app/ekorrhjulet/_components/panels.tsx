@@ -189,6 +189,7 @@ export function PlaceDialog({
 }) {
   const ref = useFocusOnOpen()
   const [asking, setAsking] = useState<Action | null>(null)
+  const [detail, setDetail] = useState<string | null>(null)
   const info = PLACES.find((x) => x.id === place)!
   const p = s.players[s.turn]
   // Pair "pay" and "borrow" choices for the same thing into one card (course + CSN, item + instalments).
@@ -210,6 +211,9 @@ export function PlaceDialog({
     if (jobFilter === 'kan') return !main.disabled || j.id === p.jobId
     return j.place === jobFilter
   })
+  // Working at Jobbtorget: shifts and quitting share one compact row so the job board still fits.
+  const workHere = place === 'jobbtorget' && cards.some((c) => c.group === 'Jobb')
+  if (workHere) for (const c of cards) if (c.group === 'Ditt jobb') c.group = 'Jobb'
   const groups = [...new Set(cards.map((c) => c.group))]
   const myStep = jobOf(p)?.level ?? 0
   const idle =
@@ -217,10 +221,10 @@ export function PlaceDialog({
       ? `Siffran är karriärsteget, 1–9. Du är på steg ${myStep} och ditt mål är steg ${s.settings.goals.career}. Högre steg kräver utbildning, erfarenhet och finare kläder.`
       : info.tagline
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && (asking ? setAsking(null) : onClose())
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && (asking ? setAsking(null) : detail ? setDetail(null) : onClose())
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [onClose, asking])
+  }, [onClose, asking, detail])
   const choose = (a: Action) => (a.amount ? setAsking(a) : onAction(a))
   return (
     <div className="overlay" onClick={onClose}>
@@ -260,12 +264,30 @@ export function PlaceDialog({
             onCancel={() => setAsking(null)}
           />
         )}
-        <div className="actions" hidden={!!asking}>
+        {detail && (
+          <JobDetail
+            s={s}
+            p={p}
+            jobId={detail}
+            action={actionsAt(s).find((x) => x.id === `apply:${detail}`)}
+            onApply={(a) => {
+              onAction(a)
+              setDetail(null)
+            }}
+            onBack={() => setDetail(null)}
+          />
+        )}
+        <div className="actions" hidden={!!asking || !!detail}>
+          {cards.some((c) => c.main.disabled === NO_TIME && (!c.alt || c.alt.disabled === NO_TIME)) && p.hoursLeft >= 0.5 && (
+            <p className="short-note">
+              <span aria-hidden="true">⏱</span> Du har {p.hoursLeft} h kvar den här veckan. Det som tar längre tid är gråat, med timmarna i rött.
+            </p>
+          )}
           {groups.map((g) => (
             <section key={g} className="action-group">
               {g === 'Lediga jobb' ? (
                 <div className="job-filter" role="group" aria-label="Visa jobb">
-                  <h3>Jobb</h3>
+                  <h3>Lediga jobb</h3>
                   {(['alla', 'kan'] as const).map((f) => (
                     <button key={f} type="button" className={jobFilter === f ? 'is-on' : ''} aria-pressed={jobFilter === f} onClick={() => setJobFilter(f)}>
                       {f === 'alla' ? 'Alla' : 'Kan sökas nu'}
@@ -286,7 +308,7 @@ export function PlaceDialog({
                   </select>
                 </div>
               ) : (
-                g && <h3>{g}</h3>
+                g && !(workHere && g === 'Jobb') && <h3>{g}</h3>
               )}
               {g === 'Lediga jobb' && jobFilter === 'alla' ? (
                 <div className="job-matrix">
@@ -304,9 +326,8 @@ export function PlaceDialog({
                             <button
                               key={main.id}
                               type="button"
-                              className={`action${j.id === p.jobId ? ' is-mine' : ''}`}
-                              disabled={!!main.disabled}
-                              onClick={() => choose(main)}
+                              className={`action${j.id === p.jobId ? ' is-mine' : ''}${main.disabled ? ' is-locked' : ''}`}
+                              onClick={() => setDetail(j.id)}
                               title={main.disabled ?? main.note}
                             >
                               <span className="action-label">
@@ -321,22 +342,27 @@ export function PlaceDialog({
                   ))}
                 </div>
               ) : (
-              <div className="action-grid">
+              <div className={`action-grid${workHere && g === 'Jobb' ? ' work-row' : ''}`}>
                 {shown
                   .filter((c) => c.group === g)
                   .map(({ main, alt }) =>
                     alt ? (
-                      <div key={main.id} className={`action action-pair${main.disabled && alt.disabled ? ' is-disabled' : ''}`}>
+                      <div
+                        key={main.id}
+                        className={`action action-pair${main.disabled && alt.disabled ? ' is-disabled' : ''}${isDone(main.disabled) && main.disabled === alt.disabled ? ' is-done' : ''}`}
+                      >
                         <span className="action-label">{main.label}</span>
                         <span className="action-cost">{main.hours > 0 && <span>{main.hours} h</span>}</span>
-                        <small className={main.disabled && alt.disabled ? 'why' : ''}>
-                          {main.disabled && main.disabled === alt.disabled
+                        <small className={isDone(main.disabled) && main.disabled === alt.disabled ? 'done' : main.disabled && alt.disabled ? 'why' : ''}>
+                          {isDone(main.disabled) && main.disabled === alt.disabled
+                            ? `✓ ${main.disabled}`
+                            : main.disabled && main.disabled === alt.disabled
                             ? main.disabled
                             : [main.note, main.disabled?.toLowerCase(), alt.disabled && `${alt.short?.split(' ')[0].toLowerCase()}: ${alt.disabled.toLowerCase()}`]
                                 .filter(Boolean)
                                 .join(' · ')}
                         </small>
-                        <div className="pair">
+                        <div className="pair" hidden={isDone(main.disabled) && main.disabled === alt.disabled}>
                           {[main, alt].map((a) => (
                             <button key={a.id} type="button" disabled={!!a.disabled} onClick={() => choose(a)} title={a.disabled ?? a.note}>
                               {a.short ?? a.label}
@@ -348,9 +374,9 @@ export function PlaceDialog({
                       <button
                         key={main.id}
                         type="button"
-                        className={`action${jobOfAction(main)?.id === p.jobId ? ' is-mine' : ''}`}
-                        disabled={!!main.disabled}
-                        onClick={() => choose(main)}
+                        className={`action${jobOfAction(main)?.id === p.jobId ? ' is-mine' : ''}${main.disabled && jobOfAction(main) ? ' is-locked' : ''}${isDone(main.disabled) ? ' is-done' : ''}`}
+                        disabled={!!main.disabled && !jobOfAction(main)}
+                        onClick={() => (jobOfAction(main) ? setDetail(jobOfAction(main)!.id) : choose(main))}
                       >
                         <span className="action-label">
                           {jobOfAction(main) && (
@@ -358,14 +384,20 @@ export function PlaceDialog({
                               {jobOfAction(main)!.level}
                             </span>
                           )}
-                          {main.label}
+                          {(workHere && WORK_ROW_LABEL[main.id]) || main.label}
                         </span>
                         <span className="action-cost">
-                          {main.hours > 0 && <span>{main.hours} h</span>}
-                          {main.cost > 0 && <span>{kr(main.cost)}</span>}
+                          {main.hours > 0 && <span className={main.disabled === NO_TIME ? 'short' : undefined}>{main.hours} h</span>}
+                          {main.cost > 0 && <span className={main.disabled === NO_MONEY ? 'short' : undefined}>{kr(main.cost)}</span>}
                           {main.amount && !main.disabled && <span>Välj belopp</span>}
                         </span>
-                        {(main.disabled || main.note) && <small className={main.disabled ? 'why' : ''}>{main.disabled ?? main.note}</small>}
+                        {main.disabled === NO_TIME || main.disabled === NO_MONEY ? (
+                          main.note && <small>{main.note}</small>
+                        ) : isDone(main.disabled) ? (
+                          <small className="done">✓ {main.disabled}</small>
+                        ) : (
+                          (main.disabled || main.note) && <small className={main.disabled ? 'why' : ''}>{main.disabled ?? main.note}</small>
+                        )}
                       </button>
                     ),
                   )}
@@ -530,6 +562,82 @@ export function OverDialog({ s, onNew, onContinue }: { s: GameState; onNew: () =
     </div>
   )
 }
+
+/** Why-texts that get a calmer look: no time or money shows as a red chip, things you already have as a green tick. */
+const NO_TIME = 'Du har inte tid'
+const NO_MONEY = 'Du har inte råd'
+const isDone = (why?: string) => !!why && /^(Du har redan|Du äger redan|Kylskåpet är fullt)/.test(why)
+
+/** One job up close: wage, what it asks of you, the perk, and a button to apply. */
+function JobDetail({ s, p, jobId, action, onApply, onBack }: { s: GameState; p: Player; jobId: string; action?: Action; onApply: (a: Action) => void; onBack: () => void }) {
+  const j = JOBS.find((x) => x.id === jobId)!
+  const era = s.settings.era
+  const wage = (action?.disabled ?? action?.note ?? '').split(' · ')[0]
+  const mine = j.id === p.jobId
+  const reqs: { label: string; need: string; ok: boolean }[] = [
+    ...j.degrees.map((d) => ({ label: 'Utbildning', need: COURSES.find((c) => c.id === d)!.name, ok: p.degrees.includes(d) })),
+    ...(j.experience ? [{ label: 'Erfarenhet', need: `${j.experience} veckor (du har ${p.experience})`, ok: p.experience >= j.experience }] : []),
+    ...(j.clothes ? [{ label: 'Kläder', need: `${CLOTHES_NAME[j.clothes]} (du har ${CLOTHES_NAME[p.clothes].toLowerCase()})`, ok: p.clothes >= j.clothes }] : []),
+    ...(j.dependability ? [{ label: 'Pålitlighet', need: `${j.dependability} (du har ${p.dependability})`, ok: p.dependability >= j.dependability }] : []),
+  ]
+  const perk = EMPLOYER_PERKS[j.place]
+  const why = action?.disabled && !mine ? action.disabled.split(' · ').slice(1).join(' · ') : ''
+  return (
+    <section className="job-detail" aria-label={`${j.name[era]} på ${placeName(j.place, era)}`}>
+      <header>
+        <span className="step">{j.level}</span>
+        <div>
+          <h3>{j.name[era]}</h3>
+          <p>{placeName(j.place, era)} · karriärsteg {j.level} av 9</p>
+        </div>
+        <strong className="job-wage">{wage}</strong>
+      </header>
+      <dl>
+        <dt>Krav</dt>
+        <dd>
+          {reqs.length ? (
+            <ul>
+              {reqs.map((r) => (
+                <li key={r.label + r.need} className={r.ok ? 'ok' : 'no'}>
+                  <span aria-hidden="true">{r.ok ? '✓' : '✗'}</span> {r.label}: {r.need}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            'Inga krav. Bara att söka!'
+          )}
+        </dd>
+        <dt>Förmån</dt>
+        <dd className="perk">{perk ? perk.short : 'Ingen särskild förmån'}</dd>
+        {j.healthPerShift && (
+          <>
+            <dt>Slit</dt>
+            <dd>Tungt jobb som tar lite på hälsan</dd>
+          </>
+        )}
+      </dl>
+      <div className="job-detail-foot">
+        <button type="button" className="btn" onClick={onBack}>
+          Tillbaka
+        </button>
+        {mine ? (
+          <span className="pill">Det här är ditt jobb</span>
+        ) : (
+          <button type="button" className="btn btn-big" disabled={!action || !!action.disabled} onClick={() => action && onApply(action)} title={why || undefined}>
+            {action && !action.disabled
+              ? `Sök jobbet · ${action.hours} h`
+              : reqs.some((r) => !r.ok)
+              ? `Saknar ${reqs.filter((r) => !r.ok).length} av ${reqs.length} krav`
+              : why || 'Sök jobbet'}
+          </button>
+        )}
+      </div>
+    </section>
+  )
+}
+
+/** Short labels for the compact work row on Jobbtorget. */
+const WORK_ROW_LABEL: Record<string, string> = { work4: 'Jobba 4 h', work8: 'Jobba 8 h', raise: 'Be om löneförhöjning', quit: 'Säg upp dig' }
 
 /** A big, proud diploma when a player finishes a course. Lists what the degree opens up. */
 export function DiplomaDialog({ s, p, courseId, onClose }: { s: GameState; p: Player; courseId: string; onClose: () => void }) {
