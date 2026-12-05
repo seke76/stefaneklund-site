@@ -325,6 +325,12 @@ export function homeActivitiesToday(s: GameState, p: Player) {
     .map((x) => x.a)
 }
 
+/** A better job than the current one that the player can apply for right now (flagged on the map). */
+export function betterJobAvailable(s: GameState, p: Player) {
+  const level = jobOf(p)?.level ?? 0
+  return JOBS.some((j) => j.level > level && !meetsJob(s, p, j))
+}
+
 /** Everything the current player can do where they stand. */
 export function actionsAt(s: GameState): Action[] {
   const p = current(s)

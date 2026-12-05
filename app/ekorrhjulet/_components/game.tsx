@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { playAiTurn } from '../_lib/ai'
-import { clock, current, endTurn, genitive, kr, moveTo, newGame, perform, progress, travelHours } from '../_lib/engine'
+import { betterJobAvailable, clock, current, endTurn, genitive, kr, moveTo, newGame, perform, progress, travelHours } from '../_lib/engine'
 import { addBest, clearGame, downloadSave, loadGame, loadPrefs, parseSave, saveGame, savePrefs, type Prefs } from '../_lib/save'
 import { HOURS_PER_WEEK } from '../_lib/data'
 import { birgittaGreeting, birgittaTip } from '../_lib/tips'
@@ -264,6 +264,7 @@ export default function Game() {
             onPick={pick}
             onStep={() => play('step')}
             disabled={busy}
+            flags={!aiBusy && !p.ai && betterJobAvailable(s, p) ? { jobbtorget: 'Du kan söka ett bättre jobb' } : undefined}
             center={
               pixel ? (
                 <div className="pixel-dialog">

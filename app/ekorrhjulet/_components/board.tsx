@@ -89,11 +89,12 @@ export type BoardProps = {
   disabled: boolean
   center: React.ReactNode
   onStep?: () => void
+  flags?: Partial<Record<PlaceId, string>> // a "!" over a building, with what it means
 }
 
 /** The town: the drawing, a button over each building, the players' tokens and a centre panel. */
 export default function Board(props: BoardProps) {
-  const { board, era, players, activeId, walking, onWalked, onPick, disabled, center, onStep } = props
+  const { board, era, players, activeId, walking, onWalked, onPick, disabled, center, onStep, flags = {} } = props
   const [pos, setPos] = useState<[number, number] | null>(null)
   const timers = useRef<ReturnType<typeof setTimeout>[]>([])
 
@@ -136,8 +137,17 @@ export default function Board(props: BoardProps) {
             style={{ left: pct(b.x, W), top: pct(b.y, H), width: pct(b.w, W), height: pct(b.h, H) }}
             onClick={() => onPick(id)}
             disabled={disabled}
-            aria-label={`Gå till ${placeName(id, era)}`}
+            aria-label={`Gå till ${placeName(id, era)}${flags[id] ? `: ${flags[id]}` : ''}`}
+            title={flags[id]}
           />
+        )
+      })}
+      {(Object.keys(flags) as PlaceId[]).map((id) => {
+        const b = spots[id]
+        return (
+          <div key={`flag-${id}`} className="place-flag" style={{ left: pct(b.x + b.w / 2, W), top: pct(b.y + 36, H) }} aria-hidden="true">
+            !
+          </div>
         )
       })}
       {board === 'pixelstaden' && <Ambient />}

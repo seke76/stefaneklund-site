@@ -82,6 +82,7 @@ Pixelstaden rör sig lite hela tiden, men lugnt och i små steg så att det inte
 
 - **Trafik:** en röd bil kör medurs i inre filen och bussen moturs i yttre filen.
 - **Natur:** ankan simmar fram och tillbaka i dammen, två fåglar flyger förbi ibland, en fjäril fladdrar vid blommorna, blommorna glimmar, dammen skimrar, träden vajar och molnskuggor glider över staden.
+- **Utropstecken över Jobbtorget:** ett gult **!** guppar över Jobbtorget när man kan söka ett jobb på ett högre karriärsteg än det man har (även när man är arbetssökande). Det försvinner när man har det bästa jobb man kan få just nu. Birgitta säger samma sak och nämner jobbet och lönen. Lönen stiger alltid med karriärsteget.
 - **Husen:** ekollonet på banken gungar, hanteln på Gymmet lyfts, pubskylten svänger, tv:n på Prylpalatset blinkar, pubens fönster lyser varmt och lampor tänds och släcks i Lägenheten och på Bostadsbolaget.
 - **De som väntar på sin tur** (till exempel Egon) är små ekorrar som strövar medurs längs trottoaren runt staden. Den som spelar står på vägen som vanligt.
 
@@ -93,8 +94,9 @@ Birgitta från Jobbtorget sitter i rutan i parken med sitt porträtt, klockan oc
 
 1. **Akut** (gul text med utropstecken): helt slut i kroppen (sov), tomt kylskåp, vräkt, hyresskuld, hyran går inte ihop, inkasso, låg hälsa, inte varit på jobbet.
 2. **Nybörjarhjälp:** välkomsttext första veckan, sök jobb, gå till ditt första jobb.
-3. **Inför helgen:** sätt in kontanter, hemförsäkring, slitna kläder, ensamhet.
-4. **Långsiktigt:** bostadskön, nästa utbildning, plugga på den kurs man läser, gym.
+3. **Bättre jobb:** ett jobb på högre karriärsteg går att söka (före 17).
+4. **Inför helgen:** sätt in kontanter, hemförsäkring, slitna kläder, ensamhet.
+5. **Långsiktigt:** bostadskön, nästa utbildning, plugga på den kurs man läser, gym.
 
 Överst i varje platsruta finns en ruta med Birgitta, alltid lika hög så att knapparna under aldrig flyttar sig. Innan man gjort något står platsens beskrivning där. När man gör något svarar Birgitta i samma ruta: gult när det gick bra (till exempel *Grattis! Du är anställd…*), mörkrött vid ett nej från en arbetsgivare och annars neutralt. Svaret ligger kvar tills man gör något nytt eller går därifrån. Det som händer ute på gatan (som tjuven utanför banken) och i helgen visas som korta meddelanden längst ner på kartan. Under Egons tur visas Egon i rutan.
 

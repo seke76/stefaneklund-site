@@ -1,5 +1,5 @@
-import { COURSES, INSURANCE_WEEKLY, QUEUE_POINTS_NEEDED, RENT_EVERY, placeName } from './data'
-import { current, hasFridge, jobOf, kr, price } from './engine'
+import { COURSES, INSURANCE_WEEKLY, JOBS, QUEUE_POINTS_NEEDED, RENT_EVERY, placeName } from './data'
+import { clock, current, hasFridge, jobOf, kr, meetsJob, price } from './engine'
 import type { GameState } from './types'
 
 /*
@@ -51,6 +51,9 @@ export function birgittaTip(s: GameState): Tip {
   if (p.workedThisWeek === 0 && p.hoursLeft < 40)
     return urgent(`Du har inte varit på jobbet den här veckan! Gå till ${placeName(job.place, era)}, annars tappar du pålitlighet och kan få sparken.`)
   if (p.workedThisWeek > 45) return hint('Du har jobbat över 45 timmar. Det tär på hälsan. Kanske dags att vila?')
+  const better = [...JOBS].reverse().find((j) => j.level > job.level && !meetsJob(s, p, j))
+  if (better && clock(p.hoursLeft).hour < 17)
+    return hint(`Du kan söka ett bättre jobb! ${better.name[era]} på ${placeName(better.place, era)} betalar ${kr(price(s, better.wage))}/h. Gå till Jobbtorget.`)
 
   // Things that will bite at the weekend.
   if (p.cash > price(s, 3000) && p.hoursLeft <= 12)

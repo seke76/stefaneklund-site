@@ -44,7 +44,7 @@ export type Job = {
 export const JOBS: Job[] = [
   { id: 'disk', level: 1, name: { nutid: 'Hyllplockare', '1994': 'Hyllplockare' }, place: 'kvickkop', wage: 130, degrees: [], experience: 0, clothes: 0, dependability: 0 },
   { id: 'lager', level: 2, name: { nutid: 'Lagerarbetare', '1994': 'Lagerarbetare' }, place: 'pryl', wage: 165, degrees: [], experience: 0, clothes: 0, dependability: 0, healthPerShift: -3 },
-  { id: 'kassa', level: 3, name: { nutid: 'Kassabiträde', '1994': 'Kassabiträde' }, place: 'kvickkop', wage: 158, degrees: [], experience: 1, clothes: 1, dependability: 10 },
+  { id: 'kassa', level: 3, name: { nutid: 'Kassabiträde', '1994': 'Kassabiträde' }, place: 'kvickkop', wage: 175, degrees: [], experience: 1, clothes: 1, dependability: 10 },
   { id: 'kundtjanst', level: 4, name: { nutid: 'Kundtjänst', '1994': 'Telefonist' }, place: 'banken', wage: 182, degrees: ['gymnasie'], experience: 2, clothes: 1, dependability: 20 },
   { id: 'saljare', level: 5, name: { nutid: 'Säljare', '1994': 'Videobutiksbiträde' }, place: 'pryl', wage: 200, degrees: ['gymnasie'], experience: 4, clothes: 2, dependability: 30 },
   { id: 'handlaggare', level: 6, name: { nutid: 'Handläggare', '1994': 'Sekreterare' }, place: 'jobbtorget', wage: 230, degrees: ['ekonomi'], experience: 10, clothes: 2, dependability: 40 },
