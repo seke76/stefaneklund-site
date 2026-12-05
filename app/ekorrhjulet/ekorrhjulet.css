@@ -1,0 +1,2044 @@
+/* Ekorrhjulet. Two themes: .theme-smastaden (cartoon) and .theme-pixelstaden (16-bit). */
+
+:root {
+  --ink: #3a2e4f;
+  --paper: #ffffff;
+  --ground: #9bd772;
+  --muted: #5d536b;
+  --accent: #ff7a59;
+  --accent-ink: #3a2e4f;
+  --radius: 16px;
+  --border: 3px solid var(--ink);
+  --shadow: 0 4px 0 var(--ink);
+  --font: var(--font-fredoka), system-ui, sans-serif;
+  --font-title: var(--font-fredoka), system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--font);
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+/* ---------- Shared pieces ---------- */
+
+.card {
+  background: var(--paper);
+  border: var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 14px 16px;
+}
+
+.btn {
+  min-height: 44px;
+  padding: 0 18px;
+  border: var(--border);
+  border-radius: 12px;
+  background: var(--paper);
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 3px 0 var(--ink);
+}
+.btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--ink);
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.btn-big {
+  min-height: 54px;
+  font-size: 1.15rem;
+  background: var(--accent);
+  color: var(--accent-ink);
+  width: 100%;
+}
+.btn-quiet {
+  border: none;
+  box-shadow: none;
+  background: transparent;
+  text-decoration: underline;
+  padding: 0 6px;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: #ffd23f;
+  font-weight: 600;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.dot {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  flex-shrink: 0;
+}
+
+.avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: var(--border);
+  color: #fff;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.avatar.small {
+  width: 30px;
+  height: 30px;
+  font-size: 0.75rem;
+  border-width: 2px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.chips .label {
+  font-weight: 600;
+  margin-right: 4px;
+}
+.chip {
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: var(--paper);
+  cursor: pointer;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  font-weight: 600;
+  text-align: left;
+}
+.chip small {
+  font-weight: 500;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.chip-on {
+  background: #ffd23f;
+  box-shadow: 0 3px 0 var(--ink);
+}
+.chip:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+input {
+  font: inherit;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  min-width: 0;
+}
+
+/* ---------- Title screen (arcade 1994) ---------- */
+
+.theme-pixelstaden.arcade {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: #10142e;
+  background-image:
+    radial-gradient(#ffffff 1px, transparent 1.5px),
+    radial-gradient(#8fe3ff 1px, transparent 1.5px);
+  background-size:
+    120px 120px,
+    80px 80px;
+  background-position:
+    0 0,
+    40px 60px;
+  animation: stars 12s linear infinite;
+}
+@keyframes stars {
+  to {
+    background-position:
+      0 240px,
+      40px 300px;
+  }
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+.arcade-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 40px 16px 24px;
+  gap: 14px;
+}
+.arcade-squirrel {
+  width: min(200px, 45vw);
+  height: auto;
+}
+.arcade-title {
+  margin: 0;
+  font-family: var(--font-press), monospace;
+  font-weight: 400;
+  font-size: clamp(26px, 5.4vw, 72px);
+  color: #f2c94c;
+  text-shadow:
+    0.08em 0.08em 0 #e04848,
+    0.16em 0.16em 0 #000;
+  letter-spacing: 2px;
+}
+.arcade-sub {
+  margin: 0;
+  font-size: clamp(22px, 2.4vw, 30px);
+  color: #c9d3ff;
+}
+.arcade-press {
+  margin-top: 10px;
+  background: none;
+  border: none;
+  color: #fff;
+  font-family: var(--font-press), monospace;
+  font-size: clamp(13px, 1.4vw, 18px);
+  min-height: 44px;
+  cursor: pointer;
+  animation: blink 1.1s step-end infinite;
+}
+.arcade-menu {
+  margin-top: 6px;
+  background: #1e2a6e;
+  border: 4px solid #fff;
+  box-shadow: 6px 6px 0 #000;
+  padding: 14px 24px;
+  display: flex;
+  flex-direction: column;
+  min-width: min(380px, 100%);
+}
+.arcade-menu button {
+  min-height: 44px;
+  background: none;
+  border: none;
+  color: #fff;
+  font-family: var(--font-vt), monospace;
+  font-size: 32px;
+  text-align: left;
+  cursor: pointer;
+  padding: 0 0 0 28px;
+  position: relative;
+}
+.arcade-menu button::before {
+  content: '>';
+  position: absolute;
+  left: 0;
+  visibility: hidden;
+}
+.arcade-menu button:hover,
+.arcade-menu button:focus-visible {
+  color: #f2c94c;
+  outline: none;
+}
+.arcade-menu button:hover::before,
+.arcade-menu button:focus-visible::before {
+  visibility: visible;
+}
+.arcade-boxes {
+  margin-top: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  justify-content: center;
+  align-items: flex-start;
+}
+.arcade-box {
+  background: #000;
+  border: 4px solid #f2c94c;
+  padding: 12px 18px;
+  width: min(330px, 100%);
+  text-align: left;
+}
+.arcade-box-blue {
+  border-color: #8fe3ff;
+}
+.arcade-box-title {
+  margin: 0 0 8px;
+  font-family: var(--font-press), monospace;
+  font-size: 12px;
+  color: #f2c94c;
+}
+.arcade-box-blue .arcade-box-title {
+  color: #8fe3ff;
+}
+.arcade-box-text {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.05;
+}
+.arcade-scores {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 26px;
+}
+.arcade-scores li {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  gap: 10px;
+}
+.arcade-weeks {
+  color: #8ccb4f;
+}
+.arcade-town {
+  height: 220px;
+  background: url(/ekorrhjulet/pixelstaden.png) center 92% / 1280px auto repeat-x;
+  border-top: 4px solid #fff;
+  image-rendering: pixelated;
+}
+.arcade-foot {
+  margin: 0;
+  padding: 10px 16px;
+  text-align: center;
+  font-size: 22px;
+  background: #000;
+  color: #9aa3cf;
+}
+.arcade-panel {
+  width: min(760px, 100%);
+  text-align: left;
+  margin-top: 6px;
+}
+.arcade-panel h2 {
+  margin: 0 0 6px;
+  font-family: var(--font-press), monospace;
+  font-weight: 400;
+  font-size: 18px;
+  color: #f2c94c;
+}
+.arcade-panel h3 {
+  margin: 16px 0 8px;
+  font-size: 26px;
+  font-weight: 400;
+}
+.arcade-how {
+  margin: 12px 0 0;
+  padding-left: 28px;
+  font-size: 24px;
+  line-height: 1.15;
+}
+.arcade-how li {
+  margin-bottom: 10px;
+}
+.arcade-actions {
+  margin-top: 20px;
+  display: flex;
+  gap: 12px;
+}
+.arcade-actions .btn-big {
+  flex: 1;
+}
+.theme-pixelstaden .chip {
+  border-radius: 0;
+  border: 3px solid #fff;
+  background: #1a1a2e;
+  color: #fff;
+  font-weight: 400;
+}
+.theme-pixelstaden .chip small {
+  color: #c9d3ff;
+  font-size: 18px;
+}
+.theme-pixelstaden .chip-on {
+  background: #f2c94c;
+  color: #1a1a2e;
+  box-shadow: 3px 3px 0 #000;
+}
+.theme-pixelstaden .chip-on small {
+  color: #3a2e1a;
+}
+.theme-pixelstaden input {
+  border-radius: 0;
+  border: 3px solid #fff;
+  background: #1a1a2e;
+  color: #fff;
+  font-size: 22px;
+}
+.theme-pixelstaden .btn.btn-quiet {
+  align-self: flex-start;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  color: #f2c94c;
+}
+.theme-pixelstaden .advanced {
+  border-top-color: #3a4590;
+}
+.players {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.player-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.advanced {
+  border-top: 2px dashed #cfc6dc;
+  margin-top: 8px;
+  padding-top: 12px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .arcade,
+  .arcade-press {
+    animation: none;
+  }
+}
+
+/* ---------- Game screen ---------- */
+
+.game {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+.hud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 16px;
+}
+.logo {
+  font-family: var(--font-title);
+  font-weight: 700;
+  font-size: 1.6rem;
+  margin-right: 6px;
+}
+.hud-right {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.icon-btn {
+  min-height: 40px;
+  padding: 0 12px;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: var(--paper);
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.icon-btn[aria-pressed='false'] {
+  opacity: 0.6;
+}
+
+.play {
+  flex: 1;
+  display: flex;
+  gap: 16px;
+  padding: 0 16px 16px;
+  align-items: flex-start;
+}
+.board-wrap {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+}
+.board {
+  position: relative;
+  width: 100%;
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: var(--border);
+  box-shadow: var(--shadow);
+  container-type: inline-size;
+}
+.board-art,
+.board-art svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.board-art text {
+  font-family: var(--font-fredoka), sans-serif !important;
+}
+.hotspot {
+  position: absolute;
+  background: transparent;
+  border: 3px solid transparent;
+  border-radius: 12px;
+  cursor: pointer;
+  padding: 0;
+}
+.hotspot:hover:not(:disabled),
+.hotspot:focus-visible {
+  border-color: #ffd23f;
+  background: rgba(255, 210, 63, 0.18);
+  outline: none;
+}
+.hotspot:disabled {
+  cursor: default;
+}
+
+.token {
+  position: absolute;
+  width: 5%;
+  transform: translate(-50%, -88%);
+  transition:
+    left 0.17s linear,
+    top 0.17s linear;
+  pointer-events: none;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.token-active {
+  width: 6.2%;
+  z-index: 4;
+}
+.token svg {
+  display: block;
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.15));
+}
+.token-name {
+  margin-top: 2px;
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  padding: 0 6px;
+  font-size: max(8px, 1.05cqw);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.pin {
+  width: 2.6cqw;
+  height: 2.6cqw;
+  min-width: 18px;
+  min-height: 18px;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  background: var(--c);
+  border: 2px solid var(--ink);
+  color: #fff;
+  font-size: max(7px, 0.85cqw);
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.board-center {
+  position: absolute;
+  left: 50%;
+  top: 55.7%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 2;
+}
+.flower-clock {
+  width: 10.9cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  line-height: 1.05;
+}
+.flower-clock strong {
+  font-size: 2.7cqw;
+}
+.flower-clock span {
+  font-size: max(7px, 1.05cqw);
+  font-weight: 600;
+}
+
+.toasts {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: min(92%, 520px);
+  z-index: 5;
+  pointer-events: none;
+}
+.toast {
+  background: #fff;
+  border: var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  padding: 8px 12px;
+  font-weight: 600;
+  animation: pop 0.2s ease-out;
+}
+@keyframes pop {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+}
+
+/* Sidebar */
+.side {
+  width: 320px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.side h3 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+.who {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.who strong {
+  display: block;
+  font-size: 1.15rem;
+}
+.who small {
+  color: var(--muted);
+}
+.money {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.money div {
+  background: #f1eef5;
+  border-radius: 10px;
+  padding: 6px 10px;
+}
+.money small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.bar {
+  margin-bottom: 7px;
+}
+.bar-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  font-weight: 500;
+  margin-bottom: 2px;
+}
+.bar-track {
+  height: 12px;
+  border: 2px solid var(--ink);
+  border-radius: 7px;
+  background: #f1eef5;
+  overflow: hidden;
+  flex: 1;
+}
+.bar-fill {
+  height: 100%;
+  transition: width 0.3s;
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: 6.6em minmax(0, 1fr) 3.4em;
+  gap: 8px;
+  align-items: center;
+  font-size: 0.85rem;
+  margin-bottom: 6px;
+}
+.bar-row .bar-track {
+  height: 10px;
+}
+.bar-value {
+  text-align: right;
+  white-space: nowrap;
+}
+.facts {
+  margin: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 3px 10px;
+  font-size: 0.85rem;
+}
+.facts dt {
+  font-weight: 700;
+}
+.facts dd {
+  margin: 0;
+}
+.facts .warn {
+  color: #a3360f;
+}
+
+/* Dialogs */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(30, 24, 45, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 20;
+}
+.dialog {
+  width: min(640px, 100%);
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+  outline: none;
+}
+.dialog-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+.dialog-head h2 {
+  margin: 0;
+  font-size: 1.6rem;
+}
+.dialog-head p {
+  margin: 2px 0 0;
+  color: var(--muted);
+}
+.dialog-meta {
+  display: flex;
+  gap: 6px;
+}
+.actions {
+  margin-top: 12px;
+}
+.action-group h3 {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--muted);
+  margin: 12px 0 6px;
+}
+.action {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 12px;
+  text-align: left;
+  min-height: 48px;
+  padding: 8px 12px;
+  margin-bottom: 6px;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: #fff;
+  cursor: pointer;
+}
+.action:hover:not(:disabled) {
+  background: #fff6d5;
+}
+.action:disabled {
+  cursor: default;
+  background: #f3f1f5;
+  color: #6b6475;
+}
+.action-label {
+  font-weight: 600;
+}
+.action-cost {
+  display: flex;
+  gap: 8px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.action small {
+  grid-column: 1 / -1;
+  color: var(--muted);
+}
+.action small.why {
+  color: #a3360f;
+}
+.dialog-foot {
+  margin-top: 12px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.summary h2 {
+  margin: 0;
+  font-size: 1.8rem;
+}
+.kicker {
+  margin: 0;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.quip {
+  margin: 0;
+  font-style: italic;
+}
+.event {
+  background: #ffe98a;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  padding: 10px 14px;
+}
+.event p {
+  margin: 4px 0 0;
+}
+.lines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.lines li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid #e6e1ee;
+}
+.lines li.bad {
+  color: #a3360f;
+}
+.lines li.good strong {
+  color: #2f6b3f;
+}
+.rank-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+.rank-name {
+  width: 90px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- Pixelstaden ---------- */
+
+.theme-pixelstaden {
+  --ink: #1a1a2e;
+  --paper: #1e2a6e;
+  --muted: #c9d3ff;
+  --accent: #f2c94c;
+  --accent-ink: #1a1a2e;
+  --radius: 0px;
+  --border: 4px solid #ffffff;
+  --shadow: 4px 4px 0 #000000;
+  --font: var(--font-vt), monospace;
+  --font-title: var(--font-press), monospace;
+  background: #5da33a;
+  color: #fff;
+  font-family: var(--font);
+  font-size: 22px;
+}
+.theme-pixelstaden .board-art text {
+  font-family: var(--font-vt), monospace !important;
+}
+.theme-pixelstaden .logo {
+  font-size: 1rem;
+  color: #f2c94c;
+  text-shadow: 3px 3px 0 #000;
+}
+.theme-pixelstaden .card,
+.theme-pixelstaden .dialog {
+  color: #fff;
+}
+.theme-pixelstaden .pill,
+.theme-pixelstaden .icon-btn,
+.theme-pixelstaden .btn,
+.theme-pixelstaden .action,
+.theme-pixelstaden .toast,
+.theme-pixelstaden .token-name {
+  border-radius: 0;
+  border: 3px solid #fff;
+  background: #1a1a2e;
+  color: #fff;
+  box-shadow: 3px 3px 0 #000;
+}
+.theme-pixelstaden .btn-big {
+  background: #f2c94c;
+  color: #1a1a2e;
+  border-color: #1a1a2e;
+}
+.theme-pixelstaden .pill {
+  color: #f2c94c;
+}
+.theme-pixelstaden .action:hover:not(:disabled) {
+  background: #2d3a8c;
+}
+.theme-pixelstaden .action:disabled {
+  background: #2a2f52;
+  color: #9aa3cf;
+}
+.theme-pixelstaden .action small.why,
+.theme-pixelstaden .facts .warn,
+.theme-pixelstaden .lines li.bad {
+  color: #ff9e9e;
+}
+.theme-pixelstaden .lines li.good strong {
+  color: #8ccb4f;
+}
+.theme-pixelstaden .lines li {
+  border-color: #3a4590;
+}
+.theme-pixelstaden .money div {
+  background: #2a3580;
+  border-radius: 0;
+}
+.theme-pixelstaden .bar-track {
+  border-radius: 0;
+  border-color: #fff;
+  background: #2a2f52;
+}
+.theme-pixelstaden .event {
+  background: #2d3a8c;
+  border: 3px solid #f2c94c;
+  border-radius: 0;
+}
+.theme-pixelstaden .avatar,
+.theme-pixelstaden .dot,
+.theme-pixelstaden .pin {
+  border-color: #fff;
+}
+.theme-pixelstaden .pin {
+  border-radius: 0;
+  transform: none;
+}
+.theme-pixelstaden .hotspot {
+  border-radius: 0;
+}
+.theme-pixelstaden .hotspot:hover:not(:disabled),
+.theme-pixelstaden .hotspot:focus-visible {
+  border-color: #fff;
+  background: rgba(255, 255, 255, 0.15);
+}
+.theme-pixelstaden .board-center {
+  left: 23.4%;
+  top: 46.8%;
+  width: 53.1%;
+  transform: none;
+}
+.pixel-dialog {
+  width: 100%;
+  background: #1e2a6e;
+  border: 4px solid #fff;
+  box-shadow: 4px 4px 0 #000;
+  color: #fff;
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: max(11px, 2cqw);
+  line-height: 1.05;
+  min-height: 11cqw;
+}
+.pixel-dialog strong {
+  font-family: var(--font-press), monospace;
+  font-size: max(6px, 0.9cqw);
+  color: #f2c94c;
+  font-weight: 400;
+}
+
+/* VT323 runs small: bump the text sizes that are set in rem elsewhere. */
+.theme-pixelstaden .bar-head,
+.theme-pixelstaden .bar-row,
+.theme-pixelstaden .facts,
+.theme-pixelstaden .action small,
+.theme-pixelstaden .dialog-head p,
+.theme-pixelstaden .lines li,
+.theme-pixelstaden .event p {
+  font-size: 21px;
+}
+.theme-pixelstaden .money small,
+.theme-pixelstaden .who small,
+.theme-pixelstaden .kicker,
+.theme-pixelstaden .action-group h3 {
+  font-size: 19px;
+}
+.theme-pixelstaden .money strong,
+.theme-pixelstaden .action-label,
+.theme-pixelstaden .action-cost,
+.theme-pixelstaden .rank-name {
+  font-size: 24px;
+}
+.theme-pixelstaden .side h3,
+.theme-pixelstaden .who strong {
+  font-size: 26px;
+  font-weight: 400;
+}
+.theme-pixelstaden .pill,
+.theme-pixelstaden .icon-btn {
+  font-size: 21px;
+  font-weight: 400;
+}
+.theme-pixelstaden .btn {
+  font-size: 24px;
+  font-weight: 400;
+}
+.theme-pixelstaden .btn-big {
+  font-size: 28px;
+}
+.theme-pixelstaden .dialog-head h2,
+.theme-pixelstaden .summary h2 {
+  font-size: 34px;
+  font-weight: 400;
+}
+.theme-pixelstaden .token-name {
+  font-size: max(11px, 1.4cqw);
+  font-weight: 400;
+}
+.theme-pixelstaden .toast {
+  font-size: 22px;
+  font-weight: 400;
+}
+
+/* ---------- Desktop: the game screen fills the window exactly, no page scroll ---------- */
+
+@media (min-width: 961px) {
+  .game {
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+  .hud {
+    flex-shrink: 0;
+  }
+  .play {
+    flex: 1;
+    min-height: 0;
+    align-items: stretch;
+  }
+  .board-wrap {
+    container-type: size;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+  }
+  /* As large as fits both the width and the height of the space left. */
+  .board {
+    width: min(100cqw, calc(100cqh * 1280 / 880));
+    flex-shrink: 0;
+  }
+  .side {
+    min-height: 0;
+    overflow-y: auto;
+    gap: 10px;
+  }
+  .side .card {
+    padding: 10px 14px;
+  }
+  .side .btn-big {
+    margin-top: auto;
+    flex-shrink: 0;
+  }
+}
+
+/* ---------- Small screens ---------- */
+
+@media (max-width: 960px) {
+  .play {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .side {
+    width: auto;
+  }
+  .hud .logo {
+    font-size: 1.2rem;
+  }
+}
+
+@media (min-width: 961px) {
+  .side {
+    width: 360px;
+  }
+  .theme-pixelstaden .bar-row {
+    grid-template-columns: 5em minmax(0, 1fr) 3em;
+  }
+}
+
+/* Birgitta's box in the park (Pixelstaden): portrait, clock, advice and "Avsluta veckan". */
+.theme-pixelstaden .board-center {
+  top: 43%;
+}
+.pixel-dialog {
+  pointer-events: auto;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 1.2cqw;
+  align-items: start;
+  min-height: 0;
+  padding: 1cqw 1.2cqw;
+}
+.pixel-dialog .portrait {
+  width: 8.5cqw;
+  min-width: 48px;
+  height: auto;
+  aspect-ratio: 1;
+  border: 3px solid #fff;
+  image-rendering: pixelated;
+  background: #5b8fd9;
+  display: block;
+}
+.pixel-dialog-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3cqw;
+}
+.pixel-clock {
+  color: #c9d3ff;
+}
+.tip-urgent {
+  color: #f2c94c;
+}
+.tip-urgent::before {
+  content: '! ';
+}
+.theme-pixelstaden .pixel-dialog .end-week {
+  align-self: end;
+  width: auto;
+  min-height: 44px;
+  height: 4.2cqw;
+  padding: 0 1.6cqw;
+  font-size: max(16px, 2cqw);
+  white-space: nowrap;
+}
+
+@media (min-width: 961px) {
+  .side .card {
+    padding: 8px 12px;
+  }
+  .side h3 {
+    margin-bottom: 4px;
+  }
+  .theme-pixelstaden .side h3,
+  .theme-pixelstaden .who strong {
+    font-size: 23px;
+  }
+  .who {
+    margin-bottom: 6px;
+  }
+  .side .avatar {
+    width: 34px;
+    height: 34px;
+    font-size: 0.8rem;
+  }
+  .money {
+    margin-bottom: 6px;
+  }
+  .money div {
+    padding: 3px 10px;
+  }
+  .theme-pixelstaden .money strong {
+    font-size: 22px;
+  }
+  .bar-row {
+    margin-bottom: 2px;
+  }
+  .side .bar {
+    margin-bottom: 0;
+  }
+}
+
+.who {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  margin-bottom: 6px;
+}
+.who-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.15rem;
+}
+.who .job-title {
+  font-weight: 600;
+}
+.who small {
+  color: var(--muted);
+}
+.theme-pixelstaden .who .job-title {
+  color: #f2c94c;
+  font-weight: 400;
+  font-size: 22px;
+}
+.pill-warn {
+  background: #e04848;
+  color: #fff;
+}
+.theme-pixelstaden .pill-warn {
+  background: #e04848;
+  color: #fff;
+}
+@media (min-width: 961px) {
+  .facts {
+    row-gap: 1px;
+  }
+}
+
+/* Place dialog: wide, actions in a grid, header and footer always visible. */
+.dialog.place {
+  width: min(1180px, 100%);
+  max-height: calc(100dvh - 32px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.dialog.place .actions {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto; /* last resort on very small windows; the footer stays put */
+  margin-top: 6px;
+}
+.dialog.place .dialog-foot {
+  flex-shrink: 0;
+  margin-top: 10px;
+}
+.action-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  gap: 8px;
+}
+.action-grid .action {
+  margin-bottom: 0;
+  min-height: 0;
+  align-content: start;
+}
+.action-group h3 {
+  margin: 10px 0 6px;
+}
+.action-group:first-child h3 {
+  margin-top: 0;
+}
+.action-pair {
+  cursor: default;
+}
+.action-pair.is-disabled {
+  background: #f3f1f5;
+  color: #6b6475;
+}
+.pair {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 4px;
+}
+.pair button {
+  min-height: 40px;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: #fff6d5;
+  font-weight: 600;
+  cursor: pointer;
+}
+.pair button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.theme-pixelstaden .action-pair.is-disabled {
+  background: #2a2f52;
+  color: #9aa3cf;
+}
+.theme-pixelstaden .pair button {
+  border-radius: 0;
+  border: 3px solid #fff;
+  background: #2d3a8c;
+  color: #fff;
+  font-size: 21px;
+  font-weight: 400;
+}
+.theme-pixelstaden .pair button:hover:not(:disabled) {
+  background: #f2c94c;
+  color: #1a1a2e;
+}
+.theme-pixelstaden .dialog.place .action-label,
+.theme-pixelstaden .dialog.place .action-cost {
+  font-size: 22px;
+}
+.theme-pixelstaden .dialog.place .action small {
+  font-size: 19px;
+}
+.theme-pixelstaden .dialog.place .action {
+  padding: 6px 12px;
+}
+
+/* Cog menu in the top bar */
+.settings {
+  position: relative;
+}
+.icon-btn.cog {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.settings-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 30;
+  min-width: 240px;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  border: var(--border);
+  box-shadow: var(--shadow);
+  border-radius: 12px;
+  padding: 6px;
+}
+.settings-menu button {
+  min-height: 44px;
+  text-align: left;
+  padding: 0 12px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+.settings-menu button:hover,
+.settings-menu button:focus-visible {
+  background: #fff6d5;
+  outline: none;
+}
+.settings-confirm {
+  border-top: 2px solid #e6e1ee;
+  margin-top: 4px;
+  padding-top: 6px;
+  display: flex;
+  flex-direction: column;
+}
+.settings-confirm p {
+  margin: 0 12px 6px;
+}
+.settings-menu .danger {
+  color: #a3360f;
+  font-weight: 700;
+}
+.theme-pixelstaden .settings-menu {
+  border-radius: 0;
+  background: #1e2a6e;
+  font-size: 24px;
+}
+.theme-pixelstaden .settings-menu button:hover,
+.theme-pixelstaden .settings-menu button:focus-visible {
+  background: #f2c94c;
+  color: #1a1a2e;
+}
+.theme-pixelstaden .settings-confirm {
+  border-top-color: #3a4590;
+}
+.theme-pixelstaden .settings-menu .danger {
+  color: #ff9e9e;
+  font-weight: 400;
+}
+
+/* ---------- Life in Pixelstaden: subtle ambient animation ---------- */
+/* Everything is slow, small and repeats calmly. Positions are % of the 1280 × 880 board. */
+
+.ambient {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  overflow: hidden;
+}
+.ambient > div {
+  position: absolute;
+}
+.ambient svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Traffic: a red car clockwise in the inner lane, the bus the other way in the outer lane. */
+.amb-car {
+  transform: translate(-50%, -50%);
+}
+.amb-car-red {
+  width: 4.4%;
+  animation: amb-car-red 70s linear infinite;
+}
+@keyframes amb-car-red {
+  0% { left: 16.875%; top: 37.05%; transform: translate(-50%, -50%) rotate(0deg); }
+  36% { left: 82.81%; top: 37.05%; transform: translate(-50%, -50%) rotate(0deg); }
+  36.4% { left: 82.81%; top: 37.05%; transform: translate(-50%, -50%) rotate(90deg); }
+  49.6% { left: 82.81%; top: 74.32%; transform: translate(-50%, -50%) rotate(90deg); }
+  50% { left: 82.81%; top: 74.32%; transform: translate(-50%, -50%) rotate(180deg); }
+  86% { left: 16.875%; top: 74.32%; transform: translate(-50%, -50%) rotate(180deg); }
+  86.4% { left: 16.875%; top: 74.32%; transform: translate(-50%, -50%) rotate(270deg); }
+  99.6% { left: 16.875%; top: 37.05%; transform: translate(-50%, -50%) rotate(270deg); }
+  100% { left: 16.875%; top: 37.05%; transform: translate(-50%, -50%) rotate(360deg); }
+}
+.amb-bus {
+  width: 8.75%;
+  animation: amb-bus 110s linear infinite;
+  animation-delay: -30s;
+}
+@keyframes amb-bus {
+  0% { left: 85.6%; top: 33.41%; transform: translate(-50%, -50%) rotate(180deg); }
+  35% { left: 14.4%; top: 33.41%; transform: translate(-50%, -50%) rotate(180deg); }
+  35.4% { left: 14.4%; top: 33.41%; transform: translate(-50%, -50%) rotate(90deg); }
+  49.6% { left: 14.4%; top: 77.95%; transform: translate(-50%, -50%) rotate(90deg); }
+  50% { left: 14.4%; top: 77.95%; transform: translate(-50%, -50%) rotate(0deg); }
+  85% { left: 85.6%; top: 77.95%; transform: translate(-50%, -50%) rotate(0deg); }
+  85.4% { left: 85.6%; top: 77.95%; transform: translate(-50%, -50%) rotate(-90deg); }
+  99.6% { left: 85.6%; top: 33.41%; transform: translate(-50%, -50%) rotate(-90deg); }
+  100% { left: 85.6%; top: 33.41%; transform: translate(-50%, -50%) rotate(-180deg); }
+}
+
+/* A duck paddles across the pond and back. */
+.amb-duck {
+  width: 1.5%;
+  top: 65.6%;
+  animation: amb-duck 34s ease-in-out infinite;
+}
+@keyframes amb-duck {
+  0%, 8% { left: 70.6%; transform: scaleX(-1); }
+  45% { left: 75.6%; transform: scaleX(-1); }
+  50%, 58% { left: 75.6%; transform: scaleX(1); }
+  95% { left: 70.6%; transform: scaleX(1); }
+  100% { left: 70.6%; transform: scaleX(-1); }
+}
+
+/* Two birds cross the sky now and then (most of the time they're off the board). */
+.amb-bird {
+  width: 1.1%;
+  top: 7%;
+  animation: amb-bird 50s linear infinite;
+}
+.amb-bird-2 {
+  top: 9.5%;
+  width: 0.9%;
+  animation-delay: -1.6s;
+}
+.amb-bird svg {
+  animation: amb-flap 0.6s steps(2) infinite;
+}
+@keyframes amb-bird {
+  0% { left: -3%; }
+  30%, 100% { left: 104%; }
+}
+@keyframes amb-flap {
+  50% { transform: scaleY(-1); }
+}
+
+/* A butterfly near the flowers in the park. */
+.amb-butterfly {
+  width: 0.8%;
+  animation: amb-butterfly 16s ease-in-out infinite;
+}
+.amb-butterfly svg {
+  animation: amb-wings 0.4s steps(2) infinite;
+}
+@keyframes amb-butterfly {
+  0%, 100% { left: 25.4%; top: 66.5%; }
+  25% { left: 27.6%; top: 64.6%; }
+  50% { left: 29%; top: 67.2%; }
+  75% { left: 26.6%; top: 68.6%; }
+}
+@keyframes amb-wings {
+  50% { transform: scaleX(0.4); }
+}
+
+/* Soft cloud shadows drifting over the town. */
+.amb-cloud {
+  width: 26%;
+  height: 16%;
+  top: 18%;
+  background: rgba(16, 20, 46, 0.06);
+  clip-path: polygon(8% 30%, 30% 30%, 30% 0, 70% 0, 70% 20%, 92% 20%, 92% 60%, 100% 60%, 100% 100%, 0 100%, 0 60%, 8% 60%);
+  animation: amb-cloud 170s linear infinite;
+}
+.amb-cloud-2 {
+  top: 58%;
+  width: 20%;
+  height: 12%;
+  animation-duration: 230s;
+  animation-delay: -120s;
+}
+@keyframes amb-cloud {
+  from { left: -30%; }
+  to { left: 110%; }
+}
+
+/* Parts of the drawing itself (classes added in boards.ts). Units are the drawing's own pixels. */
+
+.board-art .amb-wobble,
+.board-art .amb-swing,
+.board-art .amb-sway,
+.board-art .amb-blink {
+  transform-box: fill-box;
+}
+.board-art .amb-wobble { transform-origin: 50% 100%; animation: amb-wobble 6s ease-in-out infinite; }
+@keyframes amb-wobble { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+
+.board-art .amb-lift { animation: amb-lift 5s steps(1) infinite; }
+@keyframes amb-lift { 50% { transform: translateY(-4px); } }
+
+.board-art .amb-swing { transform-origin: 50% 0; animation: amb-swing 4s ease-in-out infinite; }
+@keyframes amb-swing { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+
+.board-art .amb-blink { transform-origin: 50% 50%; animation: amb-blink 7s infinite; }
+@keyframes amb-blink { 0%, 93%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+
+.board-art .amb-lamp { animation: amb-lamp 37s steps(1) infinite; }
+@keyframes amb-lamp { 0% { fill: #ffd95a; } 55% { fill: #8fe3ff; } }
+
+.board-art .amb-glow { animation: amb-glow 3s ease-in-out infinite alternate; }
+@keyframes amb-glow { from { opacity: 1; } to { opacity: 0.75; } }
+
+.board-art .amb-shimmer { animation: amb-shimmer 3.2s steps(1) infinite; }
+@keyframes amb-shimmer { 50% { transform: translateX(4px); } }
+
+.board-art .amb-sway { transform-origin: 50% 100%; animation: amb-sway 7s ease-in-out infinite; }
+@keyframes amb-sway { 0%, 100% { transform: rotate(-1.2deg); } 50% { transform: rotate(1.2deg); } }
+
+.board-art .amb-twinkle { animation: amb-twinkle 9s infinite; }
+@keyframes amb-twinkle { 0%, 44%, 56%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+/* Waiting players stroll clockwise along the pavement around town. */
+.wanderer {
+  position: absolute;
+  width: 3.6%;
+  z-index: 3;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  left: 13.7%;
+  top: 30.9%;
+  transform: translate(-50%, -88%);
+  animation: amb-stroll 140s linear infinite;
+}
+.wanderer .token-name {
+  opacity: 0.85;
+  font-size: max(9px, 1cqw);
+}
+.wanderer-face {
+  width: 100%;
+  animation: amb-face 140s linear infinite;
+}
+.wanderer-hop {
+  animation: amb-hop 0.5s steps(1) infinite;
+}
+@keyframes amb-stroll {
+  0% { left: 13.7%; top: 30.9%; }
+  33.9% { left: 86.3%; top: 30.9%; }
+  50% { left: 86.3%; top: 80.9%; }
+  83.9% { left: 13.7%; top: 80.9%; }
+  100% { left: 13.7%; top: 30.9%; }
+}
+@keyframes amb-face {
+  0%, 49.9% { transform: scaleX(-1); }
+  50%, 100% { transform: scaleX(1); }
+}
+@keyframes amb-hop {
+  50% { transform: translateY(-6%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient,
+  .ambient *,
+  .board-art [class*='amb-'],
+  .wanderer,
+  .wanderer * {
+    animation: none !important;
+  }
+  .ambient {
+    display: none;
+  }
+}
+
+/* On desktop the place window covers only the board, so the sidebar's bars stay visible while you act. */
+@media (min-width: 961px) {
+  .board-wrap > .overlay {
+    position: absolute;
+    inset: 0;
+    padding: 8px;
+    background: rgba(30, 24, 45, 0.35);
+    align-items: flex-start;
+  }
+  .board-wrap > .overlay .dialog.place {
+    max-height: 100%;
+  }
+  .board-wrap > .toasts {
+    z-index: 25;
+  }
+}
+
+/* "+4" / "−2" next to a meter that just moved. */
+.bar-row {
+  position: relative;
+}
+.bar-delta {
+  position: absolute;
+  right: 3.4em;
+  top: -0.35em;
+  font-weight: 700;
+  pointer-events: none;
+  animation: bar-delta 2.4s ease-out forwards;
+}
+.bar-delta.up {
+  color: #2f8f5b;
+}
+.bar-delta.down {
+  color: #c0392b;
+}
+.theme-pixelstaden .bar-delta {
+  font-weight: 400;
+  text-shadow: 2px 2px 0 #000;
+}
+.theme-pixelstaden .bar-delta.up {
+  color: #8ccb4f;
+}
+.theme-pixelstaden .bar-delta.down {
+  color: #ff7a7a;
+}
+@keyframes bar-delta {
+  0% { opacity: 0; transform: translateY(4px); }
+  12% { opacity: 1; transform: translateY(0); }
+  75% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-6px); }
+}
+.bar-track.bar-changed {
+  box-shadow: 0 0 0 2px #f2c94c;
+}
+.bar-fill {
+  transition: width 0.6s ease-out;
+}
+.theme-pixelstaden .bar-delta {
+  font-size: 24px;
+  line-height: 1;
+  top: -0.25em;
+  right: 3.2em;
+  padding: 0 4px;
+  background: #1a1a2e;
+  border: 2px solid currentColor;
+}
+
+.settings-note {
+  margin: 2px 12px 6px;
+  font-size: 0.85em;
+  opacity: 0.85;
+  max-width: 260px;
+}
+.settings-note.warn {
+  color: #a3360f;
+  opacity: 1;
+}
+.theme-pixelstaden .settings-note.warn {
+  color: #ff9e9e;
+}
+.settings-sep {
+  height: 2px;
+  margin: 4px 0;
+  background: #e6e1ee;
+}
+.theme-pixelstaden .settings-sep {
+  background: #3a4590;
+}
+/* "How much?" inside the place window (bank). */
+.amount {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.amount h3 {
+  margin: 0;
+  font-size: 1.3rem;
+}
+.amount-have {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.amount-have span {
+  padding: 6px 12px;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: #f1eef5;
+}
+.amount-note {
+  margin: 0;
+  color: var(--muted);
+}
+.amount-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.amount-quick button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  background: #fff;
+  cursor: pointer;
+  font: inherit;
+}
+.amount-quick button.on {
+  background: #ffd23f;
+}
+.amount-input {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.amount-input input {
+  width: 10em;
+}
+.amount-slider {
+  width: 100%;
+  accent-color: #f2c94c;
+}
+.amount-error {
+  margin: 0;
+  color: #a3360f;
+}
+.amount-actions {
+  display: flex;
+  gap: 10px;
+}
+.amount-actions .btn-big {
+  flex: 1;
+}
+.theme-pixelstaden .amount h3 {
+  font-size: 30px;
+  font-weight: 400;
+  color: #f2c94c;
+}
+.theme-pixelstaden .amount,
+.theme-pixelstaden .amount-quick button {
+  font-size: 24px;
+}
+.theme-pixelstaden .amount-have span {
+  border-radius: 0;
+  border: 3px solid #fff;
+  background: #1a1a2e;
+}
+.theme-pixelstaden .amount-quick button {
+  border-radius: 0;
+  border: 3px solid #fff;
+  background: #1a1a2e;
+  color: #fff;
+}
+.theme-pixelstaden .amount-quick button.on,
+.theme-pixelstaden .amount-quick button:hover {
+  background: #f2c94c;
+  color: #1a1a2e;
+}
+.theme-pixelstaden .amount-note {
+  color: #c9d3ff;
+}
+.theme-pixelstaden .amount-error {
+  color: #ff9e9e;
+}
+
+/* Start of the week: a cheerful hello. */
+.greeting {
+  color: #8ccb4f;
+}
+
+.board-art .amb-steam { animation: amb-steam 3s steps(3) infinite; }
+@keyframes amb-steam { 0% { opacity: 0.9; transform: translateY(0); } 66% { opacity: 0.5; transform: translateY(-4px); } 100% { opacity: 0; transform: translateY(-8px); } }
+
+/* Birgitta's line at the top of a place dialog. The box is always there with a fixed height for two
+   lines, so the cards below never move; only its colour and text change after an action. */
+.said {
+  flex-basis: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 72px;
+  box-sizing: border-box;
+  padding: 6px 10px;
+  border: 3px solid #fff;
+  background: #1a1a2e;
+  color: #fff;
+  box-shadow: 3px 3px 0 #000;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease,
+    border-color 0.25s ease;
+}
+.said .portrait {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border: 2px solid #fff;
+  image-rendering: pixelated;
+}
+.said p,
+.theme-pixelstaden .dialog-head .said p {
+  margin: 0;
+  color: inherit;
+  font-size: 24px;
+  line-height: 1.15;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  animation: said-in 0.3s ease-out;
+}
+/* Long replies get a smaller font so three lines fit in the same box. */
+.said-long p,
+.theme-pixelstaden .dialog-head .said-long p {
+  font-size: 19px;
+  line-height: 1.05;
+}
+.said-idle {
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.35);
+  box-shadow: none;
+  color: #c9d3ff;
+}
+.said-good {
+  background: #f2c94c;
+  color: #1a1a2e;
+  border-color: #1a1a2e;
+}
+.said-bad {
+  background: #5a2430;
+}
+@keyframes said-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .said,
+  .said p {
+    transition: none;
+    animation: none;
+  }
+}
+
+/* Short desktop windows (e.g. 1280 × 720): a tighter Birgitta box and cards so the fullest place still fits. */
+@media (min-width: 961px) and (max-height: 820px) {
+  .said {
+    height: 54px;
+    padding: 3px 8px;
+  }
+  .said .portrait {
+    width: 38px;
+    height: 38px;
+  }
+  .said p,
+  .theme-pixelstaden .dialog-head .said p {
+    font-size: 21px;
+    line-height: 1.05;
+  }
+  .said-long p,
+  .theme-pixelstaden .dialog-head .said-long p {
+    font-size: 17px;
+    line-height: 1;
+  }
+  .theme-pixelstaden .dialog.place .action {
+    padding: 2px 12px;
+  }
+  .theme-pixelstaden .dialog-head h2 {
+    font-size: 28px;
+  }
+  .dialog.place .actions {
+    margin-top: 4px;
+  }
+  .action-group h3 {
+    margin: 6px 0 4px;
+  }
+  .action-grid {
+    gap: 5px;
+  }
+  .dialog.place .dialog-foot {
+    margin-top: 4px;
+  }
+  .pair {
+    margin-top: 2px;
+  }
+  .pair button,
+  .theme-pixelstaden .pair button {
+    min-height: 30px;
+    padding: 0 6px;
+  }
+}
+
+/* New or worn-out clothes on the squirrel blink in once, so the change is noticed. */
+.outfit {
+  animation: outfit-new 0.9s steps(1);
+}
+@keyframes outfit-new {
+  0%,
+  40% {
+    opacity: 0;
+  }
+  20%,
+  60% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .outfit {
+    animation: none;
+  }
+}
+
+/* Jobbtorget: filter row and the career-step badge on each job. */
+.job-filter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px;
+}
+.job-filter h3 {
+  margin: 0 6px 0 0 !important;
+}
+.job-filter button,
+.job-filter select {
+  font: inherit;
+  font-size: 20px;
+  padding: 1px 10px;
+  border: 2px solid rgba(255, 255, 255, 0.6);
+  background: transparent;
+  color: #c9d3ff;
+  cursor: pointer;
+}
+.job-filter select option {
+  background: #1a1a2e;
+  color: #fff;
+}
+.job-filter .is-on {
+  background: #f2c94c;
+  border-color: #f2c94c;
+  color: #1a1a2e;
+}
+.action-label .step {
+  display: inline-block;
+  min-width: 1.3em;
+  margin-right: 8px;
+  padding: 0 2px;
+  background: #f2c94c;
+  color: #1a1a2e;
+  text-align: center;
+}
+.action:disabled .action-label .step {
+  background: #6b7099;
+}
+.theme-pixelstaden .dialog.place .action.is-mine:disabled {
+  border-color: #f2c94c;
+  opacity: 1;
+}
+
+/* "!" over a building when there is something new for the player there (a better job at Jobbtorget). */
+.place-flag {
+  position: absolute;
+  z-index: 3;
+  transform: translate(-50%, -110%);
+  width: 3.2cqw;
+  min-width: 22px;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  background: #f2c94c;
+  border: 3px solid #1a1a2e;
+  color: #1a1a2e;
+  font-family: var(--font-press), monospace;
+  font-size: max(12px, 1.5cqw);
+  line-height: 1;
+  pointer-events: none;
+  animation: place-flag 1.2s steps(1) infinite;
+}
+@keyframes place-flag {
+  50% {
+    transform: translate(-50%, -125%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .place-flag {
+    animation: none;
+  }
+}
+
+/* Game over: keep playing or start a new life. */
+.over-choices {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 10px;
+}
+.over-note {
+  margin: 10px 0 0;
+  opacity: 0.75;
+}
