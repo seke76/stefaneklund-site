@@ -43,18 +43,18 @@ const projects: Project[] = [
   },
   {
     num: '05',
-    name: 'STOA',
-    desc: 'Stoicism som man tränar. Dagens tanke, en övning om dagen och en kort kvällsgenomgång, plus hjälp när något händer just nu. Inget konto, allt sparas i telefonen.',
-    link: 'stefaneklund.se/stoa',
-    status: 'wip',
-  },
-  {
-    num: '04',
     name: 'SCREENSAVER',
     desc: 'En generativ skärmsläckare för en extra skärm: flödesfält, fågelflockar, kaotiska attraktorer, slemmögel och en partikelklocka. Byter scen av sig själv.',
     link: 'stefaneklund.se/screensaver',
     href: '/screensaver',
-    status: 'live' as const,
+    status: 'live',
+  },
+  {
+    num: '06',
+    name: 'STOA',
+    desc: 'Stoicism som man tränar. Dagens tanke, en övning om dagen och en kort kvällsgenomgång, plus hjälp när något händer just nu. Inget konto, allt sparas i telefonen.',
+    link: 'stefaneklund.se/stoa',
+    status: 'wip',
   },
 ]
 
