@@ -444,29 +444,6 @@ section {
   letter-spacing: 0.1em;
 }
 
-.skill-bar { margin-bottom: 0.8rem; }
-
-.skill-name {
-  display: flex;
-  justify-content: space-between;
-  font-size: 12px;
-  color: var(--green-dim);
-  margin-bottom: 3px;
-}
-
-.skill-track {
-  height: 8px;
-  background: var(--green-muted);
-  position: relative;
-}
-
-.skill-fill {
-  height: 100%;
-  background: var(--green);
-  box-shadow: 0 0 6px rgba(0, 255, 65, 0.5);
-  transition: width 1s ease;
-}
-
 /* ── CV ── */
 .timeline { position: relative; }
 
@@ -549,6 +526,84 @@ section {
   font-size: 10px;
   padding: 1px 6px;
   letter-spacing: 0.1em;
+}
+
+/* ── CV PAGE: competencies, bullet points, education ── */
+section.cv-part { padding-top: 2rem; }
+
+.tl-years-to { display: block; }
+
+.inline-link { color: var(--cyan); }
+
+.skill-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1.5rem 2rem;
+}
+
+.skill-group-name {
+  color: var(--amber);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+}
+
+.skill-group .tl-tags { margin-top: 0.4rem; }
+.skill-group .tag { color: var(--green-dim); font-size: 11px; }
+
+.tl-points {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.tl-points li {
+  position: relative;
+  padding-left: 1.1rem;
+}
+
+.tl-points li::before {
+  content: '›';
+  position: absolute;
+  left: 0;
+  color: var(--green);
+}
+
+.edu-list {
+  list-style: none;
+  border-top: 1px solid var(--green-muted);
+}
+
+.edu-list li {
+  display: grid;
+  grid-template-columns: 70px 1fr;
+  gap: 1rem;
+  padding: 0.8rem 0;
+  border-bottom: 1px solid var(--green-muted);
+}
+
+.edu-year {
+  color: var(--amber);
+  font-family: var(--font-vt323), monospace;
+  font-size: 20px;
+  line-height: 1.1;
+}
+
+.edu-name { display: block; color: var(--green); font-size: 14px; }
+.edu-where { display: block; color: var(--green-dim); font-size: 12px; letter-spacing: 0.05em; }
+
+.edu-lang { margin-top: 1.5rem; color: var(--green-dim); font-size: 13px; }
+.edu-lang span { color: var(--green-muted); letter-spacing: 0.1em; margin-right: 0.4rem; }
+
+/* Phones: years above the role instead of in a side column */
+@media (max-width: 600px) {
+  .tl-entry { grid-template-columns: 1fr; gap: 0.3rem; margin-bottom: 2rem; }
+  .tl-entry::before { display: none; }
+  .tl-years { text-align: left; padding: 0; }
+  .tl-years { font-size: 17px; }
+  .tl-years .tl-years-to { display: inline; }
+  .tl-body { border-left: 1px solid var(--green-muted); padding-left: 1rem; }
+  .tl-body::before { display: none; }
 }
 
 /* ── PROJEKT ── */
