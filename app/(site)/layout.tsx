@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 import { Share_Tech_Mono, VT323 } from 'next/font/google'
 import './globals.css'
+import Navbar from '@/components/Navbar'
+import Footer from '@/components/Footer'
 
 const shareTechMono = Share_Tech_Mono({
   weight: '400',
@@ -23,7 +25,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="sv">
       <body className={`${shareTechMono.variable} ${vt323.variable}`}>
-        {children}
+        <Navbar />
+        <main>{children}</main>
+        <Footer />
       </body>
     </html>
   )

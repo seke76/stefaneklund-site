@@ -1,8 +1,7 @@
-const skills = [
-  { name: 'Frontend / Webbutveckling', pct: 90 },
-  { name: 'AI & No-code tools', pct: 85 },
-  { name: 'Product thinking', pct: 80 },
-  { name: 'Backend / Databaser', pct: 70 },
+const stats = [
+  { label: 'ERFARENHET', value: '25+', text: 'ÅR INOM IT' },
+  { label: 'PLATTFORM', value: '20 000', text: 'FÖRETAG ANVÄNDER PLATTFORMEN JAG ARBETAR MED' },
+  { label: 'VOLYM', value: '1 000 000', text: 'UTLÄGG I MÅNADEN GENOM API OCH PLATTFORM' },
 ]
 
 export default function AboutSection() {
@@ -17,58 +16,29 @@ export default function AboutSection() {
       <div className="about-grid">
         <div className="about-text">
           <p>
-            Hej! Jag heter <strong>Stefan Eklund</strong> och jag är en passionerad
-            utvecklare och byggare med ett brett intresse för teknik, kreativitet
-            och problemlösning.
+            Jag heter <strong>Stefan Eklund</strong> och är senior teknisk produktledare med
+            över 25 år inom IT. Jag har en bakgrund inom utveckling, arkitektur, teknisk
+            projektledning och produktledning.
           </p>
           <p>
-            Jag gillar att skapa saker – från webappar och verktyg till
-            experiment och sidoprojekt. Med AI-verktyg som Lovable bygger jag
-            snabbt idéer till fungerande produkter.
+            Jag kombinerar stark teknisk förståelse med förmågan att översätta behov till
+            tydliga krav, prioriteringar och genomförbara lösningar. Jag driver produkter och
+            tekniska initiativ hela vägen från idé till utveckling, leverans och förvaltning,
+            nära verksamhet, användare, utvecklingsteam och externa partners.
           </p>
           <p>
-            På fritiden spelar jag retrogames, hackar på egna projekt och
-            utforskar vad som är möjligt med modern tech.
+            På fritiden bygger jag egna appar och spel, som du hittar under{' '}
+            <a href="/projekt" className="inline-link">projekt</a>.
           </p>
-
-          <div style={{ marginTop: '1.5rem' }}>
-            {skills.map(({ name, pct }) => (
-              <div className="skill-bar" key={name}>
-                <div className="skill-name">
-                  <span>{name}</span>
-                  <span>{pct}%</span>
-                </div>
-                <div className="skill-track">
-                  <div className="skill-fill" style={{ width: `${pct}%` }} />
-                </div>
-              </div>
-            ))}
-          </div>
         </div>
 
         <div>
-          <div className="stat-box" data-label="PROJEKT">
-            <div className="stat-value">12+</div>
-            <div className="stat-label">SKAPADE PROJEKT</div>
-          </div>
-          <div className="stat-box" data-label="ERFARENHET">
-            <div className="stat-value">10+</div>
-            <div className="stat-label">ÅRS ERFARENHET</div>
-          </div>
-          <div className="stat-box" data-label="TECH">
-            <div style={{
-              color: 'var(--green-dim)',
-              fontFamily: 'var(--font-mono), monospace',
-              fontSize: '12px',
-              letterSpacing: '0.05em',
-              lineHeight: '1.8',
-            }}>
-              React · TypeScript · Node.js<br />
-              Supabase · PostgreSQL<br />
-              Lovable · Cursor · Claude<br />
-              Git · Docker · Figma
+          {stats.map(({ label, value, text }) => (
+            <div className="stat-box" data-label={label} key={label}>
+              <div className="stat-value">{value}</div>
+              <div className="stat-label">{text}</div>
             </div>
-          </div>
+          ))}
         </div>
       </div>
     </section>
