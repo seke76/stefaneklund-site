@@ -303,7 +303,7 @@ export const PIXELSTADEN_SVG = `<svg width="100%" height="100%" preserveAspectRa
 <rect x="0" y="0" width="160" height="130" fill="#1A1A2E"></rect><rect x="4" y="4" width="152" height="32" fill="#8E3B66"></rect><rect x="4" y="4" width="152" height="8" fill="#B2577F"></rect>
 <rect x="4" y="36" width="152" height="90" fill="#E88AB0"></rect><rect x="132" y="36" width="24" height="90" fill="#C0628A"></rect>
 <rect x="14" y="44" width="116" height="26" fill="#FFF4D6"></rect><rect x="14" y="66" width="116" height="4" fill="#D9C9A3"></rect>
-<text x="72" y="63" text-anchor="middle" font-family="VT323" font-size="22" fill="#1A1A2E">LÄGENHET</text>
+<text x="72" y="63" text-anchor="middle" font-family="VT323" font-size="22" fill="#1A1A2E">LÄGENHETEN</text>
 <rect x="18" y="80" width="28" height="24" fill="#1A1A2E"></rect><rect x="22" y="84" width="20" height="16" fill="#FFD95A" class="amb-lamp"></rect><rect x="22" y="84" width="6" height="6" fill="#FFFFFF"></rect>
 <rect x="96" y="80" width="28" height="24" fill="#1A1A2E"></rect><rect x="100" y="84" width="20" height="16" fill="#8FE3FF"></rect><rect x="100" y="84" width="6" height="6" fill="#FFFFFF"></rect>
 <rect x="56" y="86" width="32" height="40" fill="#1A1A2E"></rect><rect x="60" y="90" width="24" height="36" fill="#5A2A44"></rect><rect x="78" y="106" width="4" height="4" fill="#F2C94C"></rect>
@@ -353,7 +353,7 @@ export const PIXELSTADEN_SVG = `<svg width="100%" height="100%" preserveAspectRa
 <rect x="0" y="0" width="128" height="130" fill="#1A1A2E"></rect><rect x="4" y="4" width="120" height="32" fill="#7A1F2B"></rect><rect x="4" y="4" width="120" height="8" fill="#9B2C3B"></rect>
 <rect x="4" y="36" width="120" height="90" fill="#EAD9B6"></rect><rect x="100" y="36" width="24" height="90" fill="#CDB98F"></rect>
 <rect x="10" y="44" width="100" height="26" fill="#FFF4D6"></rect><rect x="10" y="66" width="100" height="4" fill="#D9C9A3"></rect>
-<text x="60" y="63" text-anchor="middle" font-family="VT323" font-size="20" fill="#1A1A2E">BISTRO</text>
+<text x="60" y="63" text-anchor="middle" font-family="VT323" font-size="20" fill="#1A1A2E">BISTRON</text>
 <rect x="4" y="72" width="96" height="8" fill="#FFFFFF"></rect><rect x="4" y="72" width="16" height="8" fill="#2F7A2A"></rect><rect x="36" y="72" width="16" height="8" fill="#2F7A2A"></rect><rect x="68" y="72" width="16" height="8" fill="#2F7A2A"></rect>
 <rect x="12" y="84" width="24" height="24" fill="#1A1A2E"></rect><rect x="16" y="88" width="16" height="16" fill="#FFD95A" class="amb-glow"></rect><rect x="22" y="94" width="4" height="4" fill="#E04848"></rect>
 <rect x="70" y="84" width="24" height="24" fill="#1A1A2E"></rect><rect x="74" y="88" width="16" height="16" fill="#FFD95A" class="amb-glow" style="animation-delay:-1.5s"></rect><rect x="80" y="94" width="4" height="4" fill="#E04848"></rect>
@@ -382,8 +382,8 @@ export const PIXELSTADEN_SVG = `<svg width="100%" height="100%" preserveAspectRa
 <g transform="translate(430,692)">
 <rect x="0" y="0" width="160" height="130" fill="#1A1A2E"></rect><rect x="4" y="4" width="152" height="32" fill="#46751F"></rect><rect x="4" y="4" width="152" height="8" fill="#578F2A"></rect>
 <rect x="4" y="36" width="152" height="90" fill="#8CCB4F"></rect><rect x="132" y="36" width="24" height="90" fill="#69A62F"></rect>
-<rect x="14" y="44" width="116" height="26" fill="#FFF4D6"></rect><rect x="14" y="66" width="116" height="4" fill="#D9C9A3"></rect>
-<text x="72" y="63" text-anchor="middle" font-family="VT323" font-size="22" fill="#1A1A2E">BOSTAD</text>
+<rect x="8" y="44" width="128" height="26" fill="#FFF4D6"></rect><rect x="8" y="66" width="128" height="4" fill="#D9C9A3"></rect>
+<text x="72" y="63" text-anchor="middle" font-family="VT323" font-size="18" fill="#1A1A2E">BOSTADSBOLAGET</text>
 <rect x="18" y="80" width="28" height="24" fill="#1A1A2E"></rect><rect x="22" y="84" width="20" height="16" fill="#8FE3FF"></rect><rect x="22" y="84" width="6" height="6" fill="#FFFFFF"></rect>
 <rect x="96" y="80" width="28" height="24" fill="#1A1A2E"></rect><rect x="100" y="84" width="20" height="16" fill="#FFD95A" class="amb-lamp" style="animation-delay:-23s;animation-duration:41s"></rect><rect x="100" y="84" width="6" height="6" fill="#FFFFFF"></rect>
 <rect x="56" y="86" width="32" height="40" fill="#1A1A2E"></rect><rect x="60" y="90" width="24" height="36" fill="#2A4712"></rect><rect x="78" y="106" width="4" height="4" fill="#F2C94C"></rect>
@@ -391,8 +391,8 @@ export const PIXELSTADEN_SVG = `<svg width="100%" height="100%" preserveAspectRa
 <g transform="translate(670,692)">
 <rect x="0" y="0" width="160" height="130" fill="#1A1A2E"></rect><rect x="4" y="4" width="152" height="32" fill="#8F5512"></rect><rect x="4" y="4" width="152" height="8" fill="#A86818"></rect>
 <rect x="4" y="36" width="152" height="90" fill="#F0A23B"></rect><rect x="132" y="36" width="24" height="90" fill="#C77F1E"></rect>
-<rect x="14" y="44" width="116" height="26" fill="#FFF4D6"></rect><rect x="14" y="66" width="116" height="4" fill="#D9C9A3"></rect>
-<text x="72" y="63" text-anchor="middle" font-family="VT323" font-size="22" fill="#1A1A2E">PRYLPALATS</text>
+<rect x="8" y="44" width="128" height="26" fill="#FFF4D6"></rect><rect x="8" y="66" width="128" height="4" fill="#D9C9A3"></rect>
+<text x="72" y="63" text-anchor="middle" font-family="VT323" font-size="20" fill="#1A1A2E">PRYLPALATSET</text>
 <rect x="18" y="80" width="28" height="24" fill="#1A1A2E"></rect><rect x="22" y="84" width="20" height="16" fill="#8FE3FF"></rect><rect x="22" y="84" width="6" height="6" fill="#FFFFFF"></rect>
 <rect x="92" y="78" width="36" height="28" fill="#1A1A2E"></rect><rect x="96" y="82" width="28" height="20" fill="#8FE3FF"></rect><g class="amb-blink"><rect x="102" y="86" width="4" height="4" fill="#1A1A2E"></rect><rect x="114" y="86" width="4" height="4" fill="#1A1A2E"></rect></g><rect x="102" y="96" width="16" height="4" fill="#1A1A2E"></rect>
 <rect x="56" y="86" width="32" height="40" fill="#1A1A2E"></rect><rect x="60" y="90" width="24" height="36" fill="#5A340A"></rect><rect x="78" y="106" width="4" height="4" fill="#F2C94C"></rect>
@@ -400,8 +400,8 @@ export const PIXELSTADEN_SVG = `<svg width="100%" height="100%" preserveAspectRa
 <g transform="translate(910,692)">
 <rect x="0" y="0" width="160" height="130" fill="#1A1A2E"></rect><rect x="4" y="4" width="152" height="32" fill="#3E4766"></rect><rect x="4" y="4" width="152" height="8" fill="#4F5A7E"></rect>
 <rect x="4" y="36" width="152" height="90" fill="#7C8BB0"></rect><rect x="132" y="36" width="24" height="90" fill="#5E6C91"></rect>
-<rect x="14" y="44" width="116" height="26" fill="#FFF4D6"></rect><rect x="14" y="66" width="116" height="4" fill="#D9C9A3"></rect>
-<text x="72" y="63" text-anchor="middle" font-family="VT323" font-size="22" fill="#1A1A2E">MÖBLER</text>
+<rect x="8" y="44" width="128" height="26" fill="#FFF4D6"></rect><rect x="8" y="66" width="128" height="4" fill="#D9C9A3"></rect>
+<text x="72" y="63" text-anchor="middle" font-family="VT323" font-size="18" fill="#1A1A2E">MÖBELMAGASINET</text>
 <rect x="14" y="82" width="36" height="26" fill="#1A1A2E"></rect><rect x="18" y="86" width="28" height="18" fill="#D9A066"></rect><rect x="18" y="94" width="28" height="4" fill="#A86818"></rect>
 <rect x="94" y="82" width="32" height="26" fill="#1A1A2E"></rect><rect x="98" y="86" width="24" height="18" fill="#D9A066"></rect>
 <rect x="56" y="86" width="32" height="40" fill="#1A1A2E"></rect><rect x="60" y="90" width="24" height="36" fill="#262C40"></rect><rect x="78" y="106" width="4" height="4" fill="#F2C94C"></rect>
