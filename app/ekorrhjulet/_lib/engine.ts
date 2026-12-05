@@ -13,6 +13,8 @@ import {
   FRIDGE_WEEKS,
   GYM_CARD,
   GYM_DAYPASS,
+  HOME_ACTIVITIES,
+  HOME_PER_WEEK,
   HOURS_PER_STEP,
   HOURS_PER_WEEK,
   HOUSING,
@@ -307,6 +309,20 @@ export function meetsJob(s: GameState, p: Player, j: Job): string | undefined {
   return undefined
 }
 
+/** This week's four home activities for the player: a fixed mix per week and player, no randomness consumed. */
+export function homeActivitiesToday(s: GameState, p: Player) {
+  const hash = (n: number) => {
+    n = Math.imul(n ^ (n >>> 16), 0x45d9f3b)
+    n = Math.imul(n ^ (n >>> 16), 0x45d9f3b)
+    return (n ^ (n >>> 16)) >>> 0
+  }
+  const order = HOME_ACTIVITIES.map((a, i) => ({ a, k: hash(s.week * 1000 + p.id * 100 + i) }))
+  return order
+    .sort((x, y) => x.k - y.k)
+    .slice(0, HOME_PER_WEEK)
+    .map((x) => x.a)
+}
+
 /** Everything the current player can do where they stand. */
 export function actionsAt(s: GameState): Action[] {
   const p = current(s)
@@ -339,7 +355,27 @@ export function actionsAt(s: GameState): Action[] {
       // Nights are slept automatically; resting here is extra.
       add({ id: 'rest2', label: 'Vila 2 h', hours: 2, cost: 0, note: `Extra vila · Hälsa +${rest * 2}` })
       add({ id: 'sleep4', label: 'Lång vila 4 h', hours: 4, cost: 0, note: `Extra vila · Hälsa +${rest * 4}` })
-      add({ id: 'call', label: era === '1994' ? 'Ring mamma från fasta telefonen' : 'Ring familjen', hours: 0.5, cost: 0, note: 'Relationer +4' })
+      const done = p.homeDoneThisWeek ?? []
+      add({
+        id: 'call',
+        label: era === '1994' ? 'Ring mamma från fasta telefonen' : 'Ring familjen',
+        hours: 0.5,
+        cost: 0,
+        note: 'Relationer +4 · en gång i veckan',
+        disabled: done.includes('call') ? 'Mamma tycker att du ringde nyss. Nästa vecka!' : undefined,
+      })
+      for (const h of homeActivitiesToday(s, p)) {
+        const effects = [h.health && `Hälsa +${h.health}`, h.relations && `Relationer +${h.relations}`].filter(Boolean).join(', ')
+        add({
+          id: `home:${h.id}`,
+          group: 'Veckans nöjen hemma',
+          label: h.label[era],
+          hours: h.hours,
+          cost: price(s, h.cost),
+          note: effects,
+          disabled: done.includes(h.id) ? 'Redan gjort den här veckan' : undefined,
+        })
+      }
       break
     }
     case 'jobbtorget': {
@@ -599,7 +635,17 @@ export function perform(state: GameState, id: string, amount?: number): GameStat
       say(verb === 'lunch' ? 'Lunchkort köpt! Du äter på Bistron hela veckan. I dag: pannbiff.' : 'Pommes och ostbågar hela veckan. Inte nyttigt, men mätt.')
       break
     }
+    case 'home': {
+      const h = HOME_ACTIVITIES.find((x) => x.id === arg)!
+      pay(p, a.cost)
+      p.health = clamp(p.health + h.health)
+      p.relations = clamp(p.relations + h.relations)
+      p.homeDoneThisWeek = [...(p.homeDoneThisWeek ?? []), h.id]
+      say(h.says[era])
+      break
+    }
     case 'call':
+      p.homeDoneThisWeek = [...(p.homeDoneThisWeek ?? []), 'call']
       p.relations = clamp(p.relations + 4)
       say('Mamma undrade när du ska skaffa ett riktigt jobb. Men det var trevligt.')
       break
@@ -1002,6 +1048,7 @@ export function endTurn(state: GameState): GameState {
   p.mealsThisWeek = 0
   p.askedRaiseThisWeek = false
   p.funThisWeek = 0
+  p.homeDoneThisWeek = []
   p.earnedThisWeek = 0
   p.spentThisWeek = 0
   p.location = 'lagenheten'

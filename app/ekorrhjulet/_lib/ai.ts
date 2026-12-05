@@ -1,5 +1,5 @@
 import { COURSES, JOBS, QUEUE_POINTS_NEEDED, RENT_EVERY } from './data'
-import { actionsAt, clock, current, endTurn, hasFridge, jobOf, meetsJob, moveTo, perform, travelHours } from './engine'
+import { actionsAt, clock, current, endTurn, hasFridge, homeActivitiesToday, jobOf, meetsJob, moveTo, perform, travelHours } from './engine'
 import { nextRandom } from './rng'
 import type { GameState, PlaceId } from './types'
 
@@ -59,6 +59,9 @@ function wishes(s: GameState): Plan[] {
   }
   const relGoal = s.settings.goals.relations + 5
   if (p.relations < relGoal) w(hour >= 16 ? 'puben' : 'lagenheten', hour >= 16 ? 'afterwork' : 'call')
+  // Home pleasures this week, the most sociable first, when relations need it.
+  if (p.relations < relGoal)
+    for (const h of [...homeActivitiesToday(s, p)].sort((a, b) => b.relations - a.relations)) if (h.relations > 0) w('lagenheten', `home:${h.id}`)
   if (p.ai === 'svar' && p.cash > 4000) w('banken', 'deposit')
   if (job) w(job.place, 'work4')
   w('lagenheten', 'rest2')

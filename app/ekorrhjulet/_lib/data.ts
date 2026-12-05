@@ -168,3 +168,31 @@ export const EGON_QUIPS = [
   'Vem behöver ett skrivbord? Jag. Jag behöver tre.',
   'Ni ser trötta ut. Har ni provat att samla på saker?',
 ]
+
+/*
+ * Small pleasures at home. Four of these come up each week (a different mix every week, see
+ * homeActivitiesToday in engine.ts), and each can be done once per week. Effects are on Hälsa and Relationer.
+ */
+export type HomeActivity = {
+  id: string
+  label: Record<Era, string>
+  hours: number
+  cost: number // nutid kr, scaled by era
+  health: number
+  relations: number
+  says: Record<Era, string>
+}
+
+export const HOME_ACTIVITIES: HomeActivity[] = [
+  { id: 'cook', label: { '1994': 'Laga pannkakor från grunden', nutid: 'Laga en riktig middag' }, hours: 1.5, cost: 120, health: 5, relations: 0, says: { '1994': 'Pannkakorna blev perfekta. Den första hamnade i taket, men ändå.', nutid: 'Du lagade mat från grunden. Köket ser ut som ett slagfält, men det var värt det.' } },
+  { id: 'fika', label: { '1994': 'Bjud grannarna på fika', nutid: 'Bjud hem vänner på fika' }, hours: 2, cost: 150, health: 0, relations: 8, says: { '1994': 'Grannarna kom på fika och stannade i tre timmar. Mysigt!', nutid: 'Vännerna kom på fika. Någon tog med en surdegsbulle och pratade om den länge.' } },
+  { id: 'games', label: { '1994': 'Spela Super Nintendo', nutid: 'Spela tv-spel' }, hours: 2, cost: 0, health: 3, relations: 0, says: { '1994': 'Du klarade nästan sista banan. Nästan.', nutid: 'Du spelade "bara en runda till" i två timmar.' } },
+  { id: 'book', label: { '1994': 'Läs en deckare från biblioteket', nutid: 'Läs en bok i soffan' }, hours: 2, cost: 0, health: 4, relations: 0, says: { '1994': 'Mördaren var butlern. Igen.', nutid: 'Du läste en hel bok utan att titta på mobilen. Nästan.' } },
+  { id: 'movie', label: { '1994': 'Hyr en VHS-film', nutid: 'Filmkväll med streaming' }, hours: 2, cost: 50, health: 2, relations: 3, says: { '1994': 'Filmen var bra. Glöm inte att spola tillbaka bandet!', nutid: 'Det tog 40 minuter att välja film. Den var helt okej.' } },
+  { id: 'clean', label: { '1994': 'Storstäda med Kent på kassett', nutid: 'Storstäda med musik på' }, hours: 2, cost: 0, health: 3, relations: 0, says: { '1994': 'Lägenheten skiner. Du hittade en femkrona under soffan.', nutid: 'Lägenheten skiner. Du hittade tre laddsladdar som inte passar något.' } },
+  { id: 'yoga', label: { '1994': 'Aerobics till tv:n', nutid: 'Yoga på vardagsrumsgolvet' }, hours: 1, cost: 0, health: 4, relations: 0, says: { '1994': 'Du hoppade aerobics till morgon-tv. Grannen under knackade i taket.', nutid: 'Du gjorde yoga. Katten på youtube gjorde det bättre.' } },
+  { id: 'letter', label: { '1994': 'Skriv brev till en gammal vän', nutid: 'Videosamtal med en gammal vän' }, hours: 1, cost: 0, health: 0, relations: 5, says: { '1994': 'Du skrev fyra sidor och ritade en ekorre i marginalen.', nutid: 'Ni pratade i en timme. Halva tiden frös bilden.' } },
+  { id: 'bake', label: { '1994': 'Baka kanelbullar', nutid: 'Baka kanelbullar' }, hours: 2, cost: 60, health: 1, relations: 4, says: { '1994': 'Hela trappuppgången luktar kanel. Grannarna fick smaka.', nutid: 'Bullarna blev så fina att du lade upp en bild. Tre likes.' } },
+  { id: 'boardgame', label: { '1994': 'Spela Monopol med grannarna', nutid: 'Spelkväll med grannarna' }, hours: 2, cost: 0, health: 0, relations: 6, says: { '1994': 'Monopol tog fyra timmar och en vänskap knakade lite. Ni skrattade ändå.', nutid: 'Spelkvällen blev lång. Ingen läste reglerna, alla hittade på egna.' } },
+]
+export const HOME_PER_WEEK = 4

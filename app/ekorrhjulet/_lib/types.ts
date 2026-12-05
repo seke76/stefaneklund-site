@@ -101,6 +101,7 @@ export type Player = {
   mealsThisWeek: number // 1 when the player has eaten out this week (Bistron, Puben); one meal a week is enough
   gymCard: boolean
   sickHoursNextWeek: number
+  homeDoneThisWeek?: string[] // home activities (and the call home) done this week; each once per week
   funThisWeek: number // pub/date etc. used by weekend events
   // Bookkeeping for the weekly summary
   earnedThisWeek: number
