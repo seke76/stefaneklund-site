@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { CLOTHES_NAME, HOURS_PER_WEEK, JOBS, PLACES, RENT_EVERY, placeName } from '../_lib/data'
+import { CLOTHES_NAME, EMPLOYER_PERKS, HOURS_PER_WEEK, JOBS, PLACES, RENT_EVERY, placeName } from '../_lib/data'
 import { actionsAt, clock, genitive, hasFridge, jobOf, kr, perkOf, lycka, progress, status, trygghet, utveckling } from '../_lib/engine'
 import type { Action, GameState, PlaceId, Player } from '../_lib/types'
 import Birgitta from './birgitta'
@@ -288,6 +288,39 @@ export function PlaceDialog({
               ) : (
                 g && <h3>{g}</h3>
               )}
+              {g === 'Lediga jobb' && jobFilter === 'alla' ? (
+                <div className="job-matrix">
+                  {employers.map((e) => (
+                    <div key={e} className="job-col">
+                      <h4 title={EMPLOYER_PERKS[e]?.short}>
+                        {placeName(e, s.settings.era)}
+                        <small>kr/h</small>
+                      </h4>
+                      {shown
+                        .filter((c) => c.group === g && jobOfAction(c.main)?.place === e)
+                        .map(({ main }) => {
+                          const j = jobOfAction(main)!
+                          return (
+                            <button
+                              key={main.id}
+                              type="button"
+                              className={`action${j.id === p.jobId ? ' is-mine' : ''}`}
+                              disabled={!!main.disabled}
+                              onClick={() => choose(main)}
+                              title={main.disabled ?? main.note}
+                            >
+                              <span className="action-label">
+                                <span className="step">{j.level}</span>
+                                {j.name[s.settings.era]}
+                              </span>
+                              <span className="action-cost">{(main.disabled ?? main.note ?? '').split(' · ')[0].replace(' kr/h', '')}</span>
+                            </button>
+                          )
+                        })}
+                    </div>
+                  ))}
+                </div>
+              ) : (
               <div className="action-grid">
                 {shown
                   .filter((c) => c.group === g)
@@ -337,6 +370,7 @@ export function PlaceDialog({
                     ),
                   )}
               </div>
+              )}
             </section>
           ))}
           {!cards.length && <p>Här finns inget att göra just nu.</p>}

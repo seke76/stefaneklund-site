@@ -39,8 +39,8 @@ function wishes(s: GameState): Plan[] {
   const better = [...JOBS].reverse().find((j) => j.level > (job?.level ?? 0) && !meetsJob(s, p, j))
   if (better && hour < 16.5) w('jobbtorget', `apply:${better.id}`)
   // Clothes for the next job up.
-  const next = JOBS.find((j) => j.level === (job?.level ?? 0) + 1)
-  if (next && p.clothes < next.clothes) w('kvickkop', `clothes:${next.clothes}`)
+  const nextClothes = Math.max(0, ...JOBS.filter((j) => j.level === (job?.level ?? 0) + 1).map((j) => j.clothes))
+  if (p.clothes < nextClothes) w('kvickkop', `clothes:${nextClothes}`)
   if (!p.inQueue) w('bostad', 'queue')
   if (p.queuePoints >= QUEUE_POINTS_NEEDED && p.housing === 'andrahand') w('bostad', 'hyresratt')
 
