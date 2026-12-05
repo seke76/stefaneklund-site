@@ -309,7 +309,7 @@ export const PIXELSTADEN_SVG = `<svg width="100%" height="100%" preserveAspectRa
 <rect x="56" y="86" width="32" height="40" fill="#1A1A2E"></rect><rect x="60" y="90" width="24" height="36" fill="#5A2A44"></rect><rect x="78" y="106" width="4" height="4" fill="#F2C94C"></rect>
 </g>
 <g transform="translate(430,82)">
-<g class="amb-bob"><rect x="64" y="-40" width="32" height="32" fill="#1A1A2E"></rect><rect x="68" y="-36" width="24" height="24" fill="#F2C94C"></rect><rect x="78" y="-32" width="4" height="10" fill="#1A1A2E"></rect><rect x="78" y="-18" width="4" height="4" fill="#1A1A2E"></rect></g>
+
 <rect x="0" y="0" width="160" height="130" fill="#1A1A2E"></rect><rect x="4" y="4" width="152" height="32" fill="#2D4F8F"></rect><rect x="4" y="4" width="152" height="8" fill="#4567AD"></rect>
 <rect x="4" y="36" width="152" height="90" fill="#5B8FD9"></rect><rect x="132" y="36" width="24" height="90" fill="#3D6DB5"></rect>
 <rect x="14" y="44" width="116" height="26" fill="#FFF4D6"></rect><rect x="14" y="66" width="116" height="4" fill="#D9C9A3"></rect>

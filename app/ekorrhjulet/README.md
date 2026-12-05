@@ -63,7 +63,7 @@ flowchart LR
 - **Köp tar ingen tid:** prylar, avbetalningar, kläder, matkassar, lunchkort, barmat, årskort och hemförsäkring kostar bara pengar. Det som är en aktivitet (jobba, plugga, träna, middag, pub, söka jobb, kurser) tar tid.
 - **Mat:** man behöver mat för **en vecka i taget**. Priserna gäller en hel vecka (nutid): *Matkasse för en vecka* på Kvickköp 700 kr (billigast), *Barmat hela veckan* på Puben 1 100 kr (Hälsa −2, efter 16) eller *Lunchkort för veckan* på Bistron 1 400 kr (Hälsa +2). *Middag i lugn och ro* (380 kr) ger hälsa och relationer men räknas inte som veckans mat. Matkassen kräver ett **kylskåp** (4 000 kr på Prylpalatset, kan inte stjälas), som betalar sig på ungefär sex veckor; spelet säger inte det i förväg: utan kylskåp blir maten dålig och slängs i helgen (summeringen visar vad den kostade), och veckan efter förklarar Birgitta varför. Med kylskåp äts en vecka mat hemifrån **automatiskt** de veckor man inte äter ute, högst fyra veckor i kylen. Har man inte ätit alls blir det Hälsa −15 och 6 förlorade timmar nästa vecka. Priserna sätts i `_lib/data.ts`.
 - **Sömn:** man sover automatiskt på nätterna, eftersom veckans 60 timmar är vaken tid. *Vila* och *Lång vila* i Lägenheten är extra vila för den som är trött.
-- **Tid:** 60 timmar per vecka (måndag–fredag 08–20). Bistron ligger mellan Banken och Kvickköp, så ringen har 11 platser. Ett steg längs ringen tar en kvart (0,25 h), och man går alltid den kortaste vägen, så den längsta promenaden tar 1¼ timme. Cykel sparar 25 %. Hälsa under 25 gör att man är utmattad och allt tar 25 % längre tid (jobb, plugg och promenader). Det syns som en röd skylt i platsrutan och i knapparnas text, och Birgitta säger till. Jobbtorget stänger 17, puben öppnar 16.
+- **Tid:** 60 timmar per vecka (måndag–fredag 08–20). Bistron ligger mellan Banken och Kvickköp, så ringen har 11 platser. Ett steg längs ringen tar en kvart (0,25 h), och man går alltid den kortaste vägen, så den längsta promenaden tar 1¼ timme. Cykel sparar 25 %. Allt tar exakt den tid som står på knappen. Jobbtorget stänger 17, puben öppnar 16.
 - **Behovstrappan:** fem mätare enligt Maslow: Hälsa, Trygghet, Relationer, Status och Utveckling. Hälsa och Relationer ändras direkt av det man gör. Trygghet, Status och Utveckling räknas fram ur boende, buffert, jobb, kläder, prylar och examina.
 - **Lycka** = 30 % Hälsa + 25 % Trygghet + 20 % Relationer + 15 % Status + 10 % Utveckling, plus trivsel från prylar och partner. Är en nivå under 40 räknas alla nivåer ovanför till hälften.
 - **Mål:** pengar (nettoförmögenhet), antal examina, karriärnivå (1–9), Relationer och Lycka. Alla fem på 100 % vinner. Med veckotak vinner den med högst snitt när taket nås.
@@ -79,7 +79,7 @@ Pixelstaden rör sig lite hela tiden, men lugnt och i små steg så att det inte
 
 - **Trafik:** en röd bil kör medurs i inre filen och bussen moturs i yttre filen.
 - **Natur:** ankan simmar fram och tillbaka i dammen, två fåglar flyger förbi ibland, en fjäril fladdrar vid blommorna, blommorna glimmar, dammen skimrar, träden vajar och molnskuggor glider över staden.
-- **Husen:** utropstecknet på Jobbtorget studsar, ekollonet på banken gungar, hanteln på Gymmet lyfts, pubskylten svänger, tv:n på Prylpalatset blinkar, pubens fönster lyser varmt och lampor tänds och släcks i Lägenheten och på Bostadsbolaget.
+- **Husen:** ekollonet på banken gungar, hanteln på Gymmet lyfts, pubskylten svänger, tv:n på Prylpalatset blinkar, pubens fönster lyser varmt och lampor tänds och släcks i Lägenheten och på Bostadsbolaget.
 - **De som väntar på sin tur** (till exempel Egon) är små ekorrar som strövar medurs längs trottoaren runt staden. Den som spelar står på vägen som vanligt.
 
 Har datorn inställningen *minska rörelse* (`prefers-reduced-motion`) stängs allt detta av.
@@ -93,7 +93,7 @@ Birgitta från Jobbtorget sitter i rutan i parken med sitt porträtt, klockan oc
 3. **Inför helgen:** sätt in kontanter, hemförsäkring, slitna kläder, ensamhet.
 4. **Långsiktigt:** bostadskön, nästa utbildning, plugga på den kurs man läser, gym.
 
-När man gör något inne på en plats svarar Birgitta överst i platsrutan, i stället för stadens beskrivning: gult när det gick bra (till exempel *Grattis! Du är anställd…*), mörkrött vid ett nej från en arbetsgivare och annars neutralt. Svaret ligger kvar tills man gör något nytt eller går därifrån. Det som händer ute på gatan (som tjuven utanför banken) och i helgen visas som korta meddelanden längst ner på kartan. Under Egons tur visas Egon i rutan.
+Överst i varje platsruta finns en ruta med Birgitta, alltid lika hög så att knapparna under aldrig flyttar sig. Innan man gjort något står platsens beskrivning där. När man gör något svarar Birgitta i samma ruta: gult när det gick bra (till exempel *Grattis! Du är anställd…*), mörkrött vid ett nej från en arbetsgivare och annars neutralt. Svaret ligger kvar tills man gör något nytt eller går därifrån. Det som händer ute på gatan (som tjuven utanför banken) och i helgen visas som korta meddelanden längst ner på kartan. Under Egons tur visas Egon i rutan.
 
 ## Egon
 

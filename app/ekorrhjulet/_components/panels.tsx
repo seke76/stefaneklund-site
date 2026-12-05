@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { CLOTHES_NAME, HOURS_PER_WEEK, PLACES, RENT_EVERY, placeName } from '../_lib/data'
-import { actionsAt, clock, genitive, hasFridge, isExhausted, jobOf, kr, lycka, progress, status, trygghet, utveckling } from '../_lib/engine'
+import { actionsAt, clock, genitive, hasFridge, jobOf, kr, lycka, progress, status, trygghet, utveckling } from '../_lib/engine'
 import type { Action, GameState, PlaceId, Player } from '../_lib/types'
 import Birgitta from './birgitta'
 
@@ -200,26 +200,25 @@ export function PlaceDialog({
         <header className="dialog-head">
           <div>
             <h2 id="place-title">{placeName(place, s.settings.era)}</h2>
-            {!said && <p>{info.tagline}</p>}
           </div>
           <div className="dialog-meta">
             <span className="pill">{p.hoursLeft} h kvar</span>
             <span className="pill">Plånbok {kr(p.cash)}</span>
             {place === 'banken' && <span className="pill">Banken {kr(p.bank)}</span>}
-            {isExhausted(p) && (
-              <span className="pill pill-warn" title="Hälsa under 25: allt tar 25 % längre tid">
-                Utmattad: +25 % tid
-              </span>
-            )}
           </div>
-          {said && (
-            <div key={said.key} className={`said said-${said.tone}`} role="status">
-              <Birgitta />
-              <p>
-                <strong>Birgitta:</strong> {said.lines.join(' ')}
-              </p>
-            </div>
-          )}
+          {/* Always there, so nothing below moves: the place's own line until Birgitta has something to say. */}
+          <div className={`said said-${said?.tone ?? 'idle'}${said && said.lines.join(' ').length > 110 ? ' said-long' : ''}`} role="status">
+            <Birgitta />
+            <p key={said?.key ?? 'idle'}>
+              {said ? (
+                <>
+                  <strong>Birgitta:</strong> {said.lines.join(' ')}
+                </>
+              ) : (
+                info.tagline
+              )}
+            </p>
+          </div>
         </header>
         {asking && (
           <AmountPicker

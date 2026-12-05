@@ -15,7 +15,7 @@ import SettingsMenu from './settings-menu'
 import Start from './start'
 
 /** Birgitta in a place dialog when the week's hours have run out. */
-const LAST = 'Veckans timmar är slut, men du hann fram! Det som inte tar tid (köp, bank, betalningar) kan du göra här. När du går ut blir det helg.'
+const LAST = 'Tiden är slut för veckan, men det som inte tar tid hinner du göra här. Sedan blir det helg.'
 
 export default function Game() {
   const [s, setS] = useState<GameState | null>(null)
