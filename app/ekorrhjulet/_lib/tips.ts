@@ -73,7 +73,7 @@ export function birgittaTip(s: GameState): Tip {
     const c = COURSES.find((x) => x.id === p.enrolled)!
     return hint(`Du läser ${c.name}. Glöm inte att plugga, ${c.hours - (p.studyHours[c.id] ?? 0)} timmar kvar till examen.`)
   }
-  if (p.health < 60 && !p.gymCard) return hint('Träning på Gymmet ger hälsa. Ett årskort lönar sig om du går ofta.')
+  if (p.health < 60 && !p.gymCard) return hint('Träning på Gymmet ger hälsa. Ett 15-veckorskort lönar sig om du går ofta.')
   return hint('Det går bra! Tänk på alla fem målen: pengar, utbildning, karriär, relationer och lycka.')
 }
 

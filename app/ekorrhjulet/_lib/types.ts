@@ -99,7 +99,7 @@ export type Player = {
   foodPortions: number // weeks of food at home (needs a fridge); one is eaten automatically if you didn't eat out
   spoiledWeek?: number // the week food went bad at home for lack of a fridge (Birgitta mentions it)
   mealsThisWeek: number // 1 when the player has eaten out this week (Bistron, Puben); one meal a week is enough
-  gymCard: boolean
+  gymCard: number // weeks left on the gym card (0 = none)
   sickHoursNextWeek: number
   homeDoneThisWeek?: string[] // home activities (and the call home) done this week; each once per week
   funThisWeek: number // pub/date etc. used by weekend events

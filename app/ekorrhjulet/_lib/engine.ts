@@ -12,6 +12,7 @@ import {
   LUNCH_CARD_PRICE,
   FRIDGE_WEEKS,
   GYM_CARD,
+  GYM_CARD_WEEKS,
   GYM_DAYPASS,
   HOME_ACTIVITIES,
   HOME_PER_WEEK,
@@ -68,6 +69,7 @@ export const hasFridge = (s: GameState, p: Player) => p.items.some((id) => itemO
 /** Brings a game saved by an older version up to date (missing fields get sensible values). */
 export function migrate(s: GameState): GameState {
   for (const p of s.players as (Player & { foodWeeks?: number })[]) {
+    if (typeof p.gymCard === 'boolean') p.gymCard = p.gymCard ? GYM_CARD_WEEKS : 0 // the old year card
     if (p.mealsThisWeek === undefined) p.mealsThisWeek = 0
     if (p.foodPortions === undefined) {
       p.foodPortions = p.foodWeeks ?? 0
@@ -143,7 +145,7 @@ export function newGame(settings: Settings, setups: PlayerSetup[]): GameState {
     insurance: false,
     foodPortions: 0, // no fridge yet: eat out to begin with
     mealsThisWeek: 0,
-    gymCard: false,
+    gymCard: 0,
     sickHoursNextWeek: 0,
     funThisWeek: 0,
     earnedThisWeek: 0,
@@ -560,7 +562,14 @@ export function actionsAt(s: GameState): Action[] {
       break
     }
     case 'gymmet': {
-      add({ id: 'gymcard', label: 'Köp årskort', hours: 0, cost: price(s, GYM_CARD), note: 'Träna utan dagsavgift', disabled: p.gymCard ? 'Du har redan årskort' : undefined })
+      add({
+        id: 'gymcard',
+        label: p.gymCard > 0 ? `Förläng gymkortet ${GYM_CARD_WEEKS} veckor` : `Köp ${GYM_CARD_WEEKS}-veckorskort`,
+        hours: 0,
+        cost: price(s, GYM_CARD),
+        note: p.gymCard > 0 ? `Gäller ${p.gymCard} v till` : 'Träna utan dagsavgift',
+        disabled: p.gymCard > 2 ? `Kortet gäller ${p.gymCard} veckor till` : undefined,
+      })
       add({ id: 'train', label: 'Träna 2 h', hours: 2, cost: p.gymCard ? 0 : price(s, GYM_DAYPASS), note: 'Hälsa +8' })
       break
     }
@@ -825,8 +834,8 @@ export function perform(state: GameState, id: string, amount?: number): GameStat
       break
     case 'gymcard':
       pay(p, a.cost)
-      p.gymCard = true
-      say('Årskort! Nu finns inga ursäkter.')
+      p.gymCard += GYM_CARD_WEEKS
+      say(`Gymkort i ${p.gymCard} veckor! Nu finns inga ursäkter.`)
       break
     case 'train':
       pay(p, a.cost)
@@ -929,6 +938,12 @@ export function endTurn(state: GameState): GameState {
     p.csnDebt -= back
     p.inkasso += charge(back)
     add('CSN-återbetalning', -back)
+  }
+
+  // The gym card counts down
+  if (p.gymCard > 0) {
+    p.gymCard -= 1
+    if (p.gymCard === 0) add('Gymkortet gick ut. Förläng det på Gymmet.', undefined, 'neutral')
   }
 
   // Clothes wear out
