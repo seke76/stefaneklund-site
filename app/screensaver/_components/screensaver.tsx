@@ -164,7 +164,7 @@ export default function Screensaver() {
 
       {!panel && !idle && (
         <button className="ss-hint" onClick={() => setPanel(true)}>
-          {sceneName} · tryck H för inställningar
+          {sceneName} · H för inställningar · F för helskärm
         </button>
       )}
 
