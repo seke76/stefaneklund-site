@@ -2097,3 +2097,138 @@ input {
     line-height: 1.05;
   }
 }
+
+/* Diploma after finishing a course: big, warm and a little bit proud. */
+.diploma-overlay {
+  z-index: 60;
+}
+.diploma {
+  position: relative;
+  width: min(640px, 92vw);
+  max-height: 94vh;
+  overflow: auto;
+  padding: 26px 34px 22px;
+  background: #fbf3dc;
+  color: #3a2a12;
+  border: 6px double #b8862b;
+  box-shadow:
+    0 0 0 6px #fbf3dc,
+    0 0 0 10px #7a5518,
+    10px 14px 0 10px rgba(0, 0, 0, 0.35);
+  text-align: center;
+  font-family: var(--font-vt), monospace;
+  font-size: 22px;
+  line-height: 1.2;
+  animation: diploma-in 0.55s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+.diploma p {
+  margin: 2px 0;
+}
+.diploma-school {
+  font-size: 20px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #7a5518;
+}
+.diploma h2 {
+  margin: 6px 0 10px;
+  font-family: var(--font-press), monospace;
+  font-size: 40px;
+  color: #8a1f1f;
+  text-shadow: 3px 3px 0 #e6c873;
+  letter-spacing: 0.08em;
+}
+.diploma-name {
+  margin: 6px 0 !important;
+  font-family: var(--font-press), monospace;
+  font-size: 24px;
+  color: #1d2a6b;
+}
+.diploma-course {
+  margin: 6px 0 2px !important;
+  font-family: var(--font-press), monospace;
+  font-size: 20px;
+  color: #8a1f1f;
+}
+.diploma-hours {
+  font-size: 18px;
+  color: #7a5518;
+}
+.diploma-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 14px 10px 8px;
+}
+.diploma-seal {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #d94a4a 55%, #a52a2a 56%, #a52a2a 70%, #d94a4a 71%);
+  color: #fbe08a;
+  font-size: 34px;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.25);
+  transform: rotate(-12deg);
+}
+.diploma-sign {
+  display: grid;
+  min-width: 190px;
+  font-size: 18px;
+  color: #7a5518;
+}
+.diploma-sign .squiggle {
+  border-bottom: 2px solid #7a5518;
+  font-family: var(--font-fredoka), cursive;
+  font-style: italic;
+  font-size: 28px;
+  color: #1d2a6b;
+  transform: rotate(-4deg);
+}
+.diploma-opens {
+  margin: 8px 0 14px;
+  padding: 8px 12px;
+  background: #f2e3b3;
+  border: 2px dashed #b8862b;
+  font-size: 20px;
+}
+.diploma .btn {
+  margin-top: 4px;
+}
+@keyframes diploma-in {
+  from {
+    transform: scale(0.4) rotate(-6deg);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.confetti {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.confetti i {
+  position: absolute;
+  top: -20px;
+  width: 10px;
+  height: 14px;
+  animation: confetti-fall 2.6s linear infinite;
+}
+@keyframes confetti-fall {
+  to {
+    transform: translateY(110vh) rotate(540deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .diploma {
+    animation: none;
+  }
+  .confetti {
+    display: none;
+  }
+}

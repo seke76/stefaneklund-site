@@ -41,6 +41,10 @@ export type Job = {
   healthPerShift?: number // health change per 4 h shift
 }
 
+/** Hours of work in a week before it costs health at the weekend; over BURNOUT_HOURS two weeks running burns you out. */
+export const OVERWORK_HOURS = 45
+export const BURNOUT_HOURS = 50
+
 export const JOBS: Job[] = [
   { id: 'disk', level: 1, name: { nutid: 'Hyllplockare', '1994': 'Hyllplockare' }, place: 'kvickkop', wage: 150, degrees: [], experience: 0, clothes: 0, dependability: 0 },
   { id: 'lager', level: 2, name: { nutid: 'Lagerarbetare', '1994': 'Lagerarbetare' }, place: 'pryl', wage: 156, degrees: [], experience: 0, clothes: 0, dependability: 0, healthPerShift: -3 },

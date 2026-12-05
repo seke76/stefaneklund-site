@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { CLOTHES_NAME, EMPLOYER_PERKS, HOURS_PER_WEEK, JOBS, PLACES, RENT_EVERY, placeName } from '../_lib/data'
+import { CLOTHES_NAME, COURSES, EMPLOYER_PERKS, HOURS_PER_WEEK, JOBS, PLACES, RENT_EVERY, placeName } from '../_lib/data'
 import { actionsAt, clock, genitive, hasFridge, jobOf, kr, perkOf, lycka, progress, status, trygghet, utveckling } from '../_lib/engine'
 import type { Action, GameState, PlaceId, Player } from '../_lib/types'
 import Birgitta from './birgitta'
@@ -526,6 +526,62 @@ export function OverDialog({ s, onNew, onContinue }: { s: GameState; onNew: () =
           </button>
         </div>
         <p className="over-note">Spelar du vidare fortsätter samma liv, utan veckotak och utan ny vinst. Bara för att det är kul.</p>
+      </div>
+    </div>
+  )
+}
+
+/** A big, proud diploma when a player finishes a course. Lists what the degree opens up. */
+export function DiplomaDialog({ s, p, courseId, onClose }: { s: GameState; p: Player; courseId: string; onClose: () => void }) {
+  const ref = useFocusOnOpen()
+  const course = COURSES.find((c) => c.id === courseId)!
+  const era = s.settings.era
+  const jobs = JOBS.filter((j) => j.degrees.includes(courseId) && j.degrees.every((d) => p.degrees.includes(d)))
+  const courses = COURSES.filter((c) => c.requires.includes(courseId) && c.requires.every((r) => p.degrees.includes(r)) && !p.degrees.includes(c.id))
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' || e.key === 'Enter') {
+        e.preventDefault()
+        e.stopImmediatePropagation()
+        onClose()
+      }
+    }
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
+  }, [onClose])
+  return (
+    <div className="overlay diploma-overlay" onClick={onClose}>
+      <div className="confetti" aria-hidden="true">
+        {Array.from({ length: 24 }, (_, i) => (
+          <i key={i} style={{ left: `${(i * 37) % 100}%`, animationDelay: `${(i % 8) * 0.18}s`, background: ['#f2c94c', '#ff6b6b', '#6ec1ff', '#7bd389'][i % 4] }} />
+        ))}
+      </div>
+      <div className="diploma" role="dialog" aria-modal="true" aria-labelledby="diploma-title" tabIndex={-1} ref={ref} onClick={(e) => e.stopPropagation()}>
+        <p className="diploma-school">{placeName('hogskolan', era)} i Pixelstaden</p>
+        <h2 id="diploma-title">Diplom</h2>
+        <p>Härmed intygas att</p>
+        <p className="diploma-name">{p.name}</p>
+        <p>med godkänt resultat har genomgått</p>
+        <p className="diploma-course">{course.name}</p>
+        <p className="diploma-hours">{course.hours} timmars slit · vecka {s.week}</p>
+        <div className="diploma-foot">
+          <div className="diploma-seal" aria-hidden="true">
+            ★
+          </div>
+          <div className="diploma-sign">
+            <span className="squiggle">Birgitta</span>
+            <span>Birgitta, rektor</span>
+          </div>
+        </div>
+        {(jobs.length > 0 || courses.length > 0) && (
+          <div className="diploma-opens">
+            <strong>Det här öppnar:</strong>{' '}
+            {[...jobs.map((j) => `${j.name[era]} på ${placeName(j.place, era)}`), ...courses.map((c) => c.name)].join(' · ')}
+          </div>
+        )}
+        <button type="button" className="btn btn-big" onClick={onClose}>
+          Häng upp diplomet
+        </button>
       </div>
     </div>
   )

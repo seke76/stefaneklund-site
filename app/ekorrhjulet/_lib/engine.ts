@@ -24,6 +24,8 @@ import {
   INTEREST,
   ITEMS,
   JOBS,
+  OVERWORK_HOURS,
+  BURNOUT_HOURS,
   PLACES,
   QUEUE_POINTS_NEEDED,
   RENT_EVERY,
@@ -360,8 +362,10 @@ export function actionsAt(s: GameState): Action[] {
   if (job && job.place === p.location) {
     const w = p.wage
     const garnish = p.inkasso > 0 ? ' (hälften går till inkasso)' : ''
-    add({ id: 'work4', group: 'Jobb', label: `Jobba 4 h som ${job.name[era].toLowerCase()}`, hours: 4, cost: -w * 4, note: `+${kr(w * 4)}${garnish}` })
-    add({ id: 'work8', group: 'Jobb', label: 'Jobba 8 h', hours: 8, cost: -w * 8, note: `+${kr(w * 8)}${garnish}` })
+    const tired = (h: number) =>
+      p.workedThisWeek > OVERWORK_HOURS ? ' · du jobbar redan för mycket' : p.workedThisWeek + h > OVERWORK_HOURS ? ` · över ${OVERWORK_HOURS} h tär på hälsan` : ''
+    add({ id: 'work4', group: 'Jobb', label: `Jobba 4 h som ${job.name[era].toLowerCase()}`, hours: 4, cost: -w * 4, note: `+${kr(w * 4)}${garnish}${tired(4)}` })
+    add({ id: 'work8', group: 'Jobb', label: 'Jobba 8 h', hours: 8, cost: -w * 8, note: `+${kr(w * 8)}${garnish}${tired(8)}` })
     add({
       id: 'raise',
       group: 'Jobb',
@@ -636,6 +640,12 @@ export function perform(state: GameState, id: string, amount?: number): GameStat
       const job = jobOf(p)!
       if (job.healthPerShift) p.health = clamp(p.health + (job.healthPerShift * h) / 4)
       say(`Du jobbade ${h} h och tjänade ${kr(pay)}.`)
+      const wk = p.workedThisWeek
+      if (wk > BURNOUT_HOURS)
+        say(`Se upp! ${wk} h den här veckan är alldeles för mycket. Två sådana veckor i rad och du blir utbränd.`)
+      else if (wk > OVERWORK_HOURS)
+        say(`Se upp, du jobbar för mycket! ${wk} h den här veckan kostar hälsa −10 i helgen. Ta hand om dig så du inte mår dåligt.`)
+      else if (wk > OVERWORK_HOURS - 8) say(`Du har jobbat ${wk} h den här veckan. Över ${OVERWORK_HOURS} h börjar det ta på hälsan.`)
       break
     }
     case 'raise': {
@@ -717,7 +727,7 @@ export function perform(state: GameState, id: string, amount?: number): GameStat
       if (p.studyHours[c.id] >= c.hours) {
         p.degrees.push(c.id)
         p.enrolled = null
-        say(`Examen! Du är klar med ${c.name}.`)
+        say(`Grattis! Du har tagit examen i ${c.name}!`)
       } else say(`Du pluggade ${h} h. ${c.hours - p.studyHours[c.id]} h kvar.`)
       break
     }
@@ -916,11 +926,11 @@ export function endTurn(state: GameState): GameState {
 
   // Body and relations
   p.health = clamp(p.health - 10)
-  if (p.workedThisWeek > 45) {
+  if (p.workedThisWeek > OVERWORK_HOURS) {
     p.health = clamp(p.health - 10)
-    add('Du jobbade över 45 timmar. Hälsa −10', undefined, 'bad')
+    add(`Du jobbade över ${OVERWORK_HOURS} timmar. Hälsa −10`, undefined, 'bad')
   }
-  p.overworkStreak = p.workedThisWeek > 50 ? p.overworkStreak + 1 : 0
+  p.overworkStreak = p.workedThisWeek > BURNOUT_HOURS ? p.overworkStreak + 1 : 0
   if (p.overworkStreak >= 2) {
     p.health = clamp(p.health - 30)
     p.overworkStreak = 0
