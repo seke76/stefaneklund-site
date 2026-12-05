@@ -1,7 +1,7 @@
 const stats = [
   { label: 'ERFARENHET', value: '25+', text: 'ÅR INOM IT' },
-  { label: 'PLATTFORM', value: '20 000', text: 'FÖRETAG ANVÄNDER PLATTFORMEN JAG ARBETAR MED' },
-  { label: 'VOLYM', value: '1 000 000', text: 'UTLÄGG I MÅNADEN GENOM API OCH PLATTFORM' },
+  { label: 'API', value: '100 %', text: 'AV KUNDERNA AUTOMATISERAR VIA API EFTER MITT NYA REST-RAMVERK' },
+  { label: 'LEDARSKAP', value: '6', text: 'PRODUCT MANAGERS I MITT TEAM – HÄLFTEN REKRYTERADE JAG SJÄLV' },
 ]
 
 export default function AboutSection() {

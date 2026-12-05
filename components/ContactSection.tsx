@@ -1,11 +1,23 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+
+// The address is never written out in the HTML, so simple scrapers don't find it.
+// The server render shows a human-readable '[at]' form; the browser swaps in the real
+// address and mailto link after load.
+const MAIL_USER = 'stefan.eklund76'
+const MAIL_DOMAIN = ['gmail', 'com']
+const MAIL_MASKED = `${MAIL_USER} [at] ${MAIL_DOMAIN.join(' [punkt] ')}`
 
 export default function ContactSection() {
   const [name, setName] = useState('')
   const [msg, setMsg] = useState('')
   const [feedback, setFeedback] = useState<{ text: string; ok: boolean } | null>(null)
+  const [email, setEmail] = useState<string | null>(null)
+
+  useEffect(() => {
+    setEmail(`${MAIL_USER}${String.fromCharCode(64)}${MAIL_DOMAIN.join('.')}`)
+  }, [])
 
   function sendMsg() {
     if (!name.trim() || !msg.trim()) {
@@ -20,32 +32,37 @@ export default function ContactSection() {
   return (
     <section id="kontakt">
       <div className="section-header">
-        <div className="section-cmd">&gt; ping stefan@stefaneklund.se</div>
+        <div className="section-cmd">&gt; ping {email ?? MAIL_MASKED}</div>
         <div className="section-title">KONTAKT</div>
         <div className="section-divider" data-label="SOCKET.conn" />
       </div>
 
       <div className="contact-grid">
         <div>
-          <a className="contact-line" href="mailto:stefan@stefaneklund.se">
+          <a className="contact-line" href={email ? `mailto:${email}` : undefined}>
             <span className="cl-icon">@</span>
             <span className="cl-label">EMAIL</span>
-            stefan@stefaneklund.se
+            {email ?? MAIL_MASKED}
           </a>
           <a className="contact-line" href="https://www.linkedin.com/in/steklund/" target="_blank" rel="noreferrer">
             <span className="cl-icon">in</span>
             <span className="cl-label">LINKEDIN</span>
             /in/steklund
           </a>
-          <a className="contact-line" href="https://github.com/stefaneklund" target="_blank" rel="noreferrer">
+          <a className="contact-line" href="https://github.com/seke76" target="_blank" rel="noreferrer">
             <span className="cl-icon">&lt;/&gt;</span>
             <span className="cl-label">GITHUB</span>
-            github.com/stefaneklund
+            github.com/seke76
           </a>
-          <a className="contact-line" href="https://twitter.com/stefaneklund" target="_blank" rel="noreferrer">
-            <span className="cl-icon">𝕏</span>
-            <span className="cl-label">TWITTER</span>
-            @stefaneklund
+          <a className="contact-line" href="https://www.threads.com/@gedanbarai" target="_blank" rel="noreferrer">
+            <span className="cl-icon">◎</span>
+            <span className="cl-label">THREADS</span>
+            @gedanbarai
+          </a>
+          <a className="contact-line" href="https://www.tiktok.com/@kaffeochcigg" target="_blank" rel="noreferrer">
+            <span className="cl-icon">♪</span>
+            <span className="cl-label">TIKTOK</span>
+            @kaffeochcigg
           </a>
         </div>
 

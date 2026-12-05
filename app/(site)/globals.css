@@ -655,19 +655,62 @@ section.cv-part { padding-top: 2rem; }
   margin-bottom: 0.8rem;
 }
 
-.project-link {
-  font-size: 11px;
-  color: var(--cyan);
-  letter-spacing: 0.05em;
+.project-open {
+  color: inherit;
   text-decoration: none;
 }
 
-.project-link::before { content: '→ '; }
+/* Stretched link: the whole card opens the project */
+.project-open::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.project-open:focus-visible { outline: none; }
+.project-card:has(.project-open:focus-visible) {
+  border-color: var(--green);
+  box-shadow: 0 0 0 1px var(--green), 0 0 16px rgba(0, 255, 65, 0.25);
+}
+
+.project-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+}
+
+.project-go { color: var(--cyan); }
+
+.project-share {
+  position: relative;
+  z-index: 2; /* above the stretched link */
+  background: transparent;
+  border: 1px solid var(--green-muted);
+  color: var(--green-dim);
+  font-family: var(--font-mono), monospace;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  padding: 4px 9px;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.project-share:hover,
+.project-share:focus-visible {
+  color: var(--green);
+  border-color: var(--green);
+  outline: none;
+}
+
+.project-share.copied { color: var(--amber); border-color: var(--amber); }
 
 .project-card.wip { cursor: default; border-style: dashed; }
 .project-card.wip:hover { border-color: var(--green-muted); box-shadow: none; }
-.project-link.soon { color: var(--amber); }
-.project-link.soon::before { content: '… '; }
+.project-soon { color: var(--amber); }
 
 .project-status {
   float: right;
