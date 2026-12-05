@@ -6,6 +6,7 @@ import { buildSteps } from '../_lib/plan'
 import type { Plan, Step } from '../_lib/types'
 import Figure from './figure'
 import { useBdy } from './shell'
+import { beacon } from '@/components/PageView'
 
 /* ---------- Sound, vibration and screen ---------- */
 
@@ -63,11 +64,14 @@ export default function Player({ plan, onExit, onRestart }: { plan: Plan; onExit
 
   useWakeLock(!done)
   useEffect(() => unlockAudio(), [])
+  // Admin statistics (lib/apps.ts): a started workout.
+  useEffect(() => beacon('bd_start'), [])
 
   const go = useCallback(
     (n: number) => {
       if (n >= steps.length) {
         setDone(true)
+        beacon('bd_done')
         beep(1320, 400)
         buzz([200, 100, 200])
         return

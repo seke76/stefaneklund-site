@@ -75,6 +75,10 @@ Inställningarna sparas i adressen, så man kan bokmärka en färdig uppsättnin
 
 Exempel: `stefaneklund.se/screensaver?scene=clock&palette=moon`.
 
+## Statistik
+
+Tre räknare syns på [adminsidan](../admin/README.md): **starter** (`ss`, varje gång sidan öppnas), **gick minst 10 min** (`ss_10m`) och **gick minst 1 timme** (`ss_1h`). De står i [`lib/apps.ts`](../../lib/apps.ts) och skickas via `/api/hit` utan någon information om användaren.
+
 ## Lägga till en scen
 
 1. Skapa en fil i `_lib/scenes/` som exporterar ett `SceneDef` (id, namn och `create()` som returnerar ett objekt med `frame(dt, t)`). Läs `pointer` från `create()` om scenen ska reagera på musen.

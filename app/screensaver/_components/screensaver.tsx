@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Engine, SCENES, type EngineState } from '../_lib/engine'
 import type { SceneId, Settings } from '../_lib/types'
 import { PALETTES } from '../_lib/util'
+import { beacon } from '@/components/PageView'
 
 const INTERVALS = [2, 5, 10, 30, 0] as const
 
@@ -50,6 +51,16 @@ export default function Screensaver() {
   const [idle, setIdle] = useState(false)
   // A quick tap toggles the panel; dragging or holding is interaction with the scene.
   const tap = useRef({ x: 0, y: 0, t: 0 })
+
+  // Admin statistics (lib/apps.ts): how long the screensaver keeps running.
+  useEffect(() => {
+    const a = setTimeout(() => beacon('ss_10m'), 10 * 60_000)
+    const b = setTimeout(() => beacon('ss_1h'), 60 * 60_000)
+    return () => {
+      clearTimeout(a)
+      clearTimeout(b)
+    }
+  }, [])
 
   // Start the engine once.
   useEffect(() => {

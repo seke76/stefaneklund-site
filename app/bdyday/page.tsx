@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import PageView from '@/components/PageView'
 import Home from './_components/home'
 
 export const metadata: Metadata = {
@@ -7,5 +8,10 @@ export const metadata: Metadata = {
 }
 
 export default function BdyPage() {
-  return <Home />
+  return (
+    <>
+      <Home />
+      <PageView page="bd" />
+    </>
+  )
 }

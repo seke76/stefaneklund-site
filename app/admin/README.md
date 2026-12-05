@@ -17,8 +17,8 @@ En privat sida på [stefaneklund.se/admin](https://stefaneklund.se/admin) där d
   - stapeldiagram per dag
   - vilka val arrangörerna gör
   - aktivitet: svar, rundor, besök och mejl
-- **Vem ljuger?:** spelade rundor och besök, jämfört med perioden innan, och stapeldiagram per dag.
-- **Hemsidan:** besök per dag.
+- **En sektion per app** för alla andra appar: Vem ljuger?, BDY Day, Ekorrhjulet, Screensaver och de som läggs till senare. Varje sektion visar appens egna mätvärden jämfört med perioden innan, hur många gånger appen delats från projektsidan, antal fel, och stapeldiagram per dag för de viktigaste värdena.
+- **Hemsidan:** besök på startsidan, Projekt, CV och Kontakt.
 - **Senaste fel:** de 20 senaste felen, med tid, var de hände och felmeddelandet.
 
 Du väljer period (7, 30 eller 90 dagar) uppe till höger.
@@ -55,14 +55,22 @@ Räknarna finns i [`lib/stats.ts`](../../lib/stats.ts) och sparas i **samma Upst
 - **Bara räknare:** en per app, mätvärde och dag, i nyckeln `st:{app}:{mätvärde}:{åååå-mm-dd}` (svensk tid). Namn, mejladresser, IP-adresser och cookies på besökarna sparas aldrig.
 - Räknarna sparas i **400 dagar**, så statistiken lever kvar efter att eventen raderats (efter 60 dagar).
 - **Fel** sparas i listan `st:errors`. Där ligger de 50 senaste, med bara tid, app, plats och felmeddelande. De raderas efter 90 dagar.
-- **Sidvisningar** räknas med en liten "beacon" (`components/PageView.tsx`) som anropar `/api/hit`.
-  - Bara sidnamn som står i listan i `app/api/hit/route.ts` räknas.
+- **Appregistret** [`lib/apps.ts`](../../lib/apps.ts) listar alla appar och vad som räknas i var och en. Admin-sidan bygger en sektion per app därifrån, så en ny app syns automatiskt när den finns i listan.
+- **Besök och händelser i webbläsaren** räknas med en liten "beacon" (`components/PageView.tsx`, `<PageView page="…" />` eller `beacon('…')`) som anropar `/api/hit`.
+  - Bara namn som står i `lib/apps.ts` räknas.
+  - Dela-knappen på projektsidan skickar `share:/adress`, som räknas som en delning på den appen.
   - Botar och automatiska webbläsare filtreras bort.
   - Eftersom vem som helst kan anropa `/api/hit` ska besöksräknarna ses som ungefärliga.
 - **Whenworks** räknar i `app/whenworks/actions.ts` (skapade event och vad som valdes, svar, nya deltagare, rundor, bekräftade tider). Mejl räknas i `sendEmails` och fel i `run()`.
-- **Vem ljuger?** körs helt i webbläsaren och räknar därför via `/api/hit`: besök (`vl`) och spelade rundor (`vl_round`, skickas från `app/vemljuger/_components/game.tsx`).
+- **Övriga appar** körs helt i webbläsaren och räknar via `/api/hit`. Vad var och en räknar står i `lib/apps.ts` och i appens README.
 
-Ny app? Lägg till den i typen `AppId` i `lib/stats.ts`, anropa `track()` där saker händer och lägg till en sektion i `page.tsx`.
+### Nya appar kommer med automatiskt
+
+1. Appen läggs till i `lib/apps.ts` med sina mätvärden.
+2. Appen skickar beacons för besök och sin viktigaste händelse.
+3. Admin-sidan visar den direkt.
+
+`npm run build` kör först `scripts/check-apps.mjs`. Det stoppar bygget (och därmed publiceringen) om en mapp under `app/` saknas i `lib/apps.ts` eller aldrig skickar någon beacon. Regeln står också i `AGENTS.md`, så att Claude alltid gör det här när en app läggs till.
 
 ## Kodens delar
 
@@ -74,7 +82,9 @@ Ny app? Lägg till den i typen `AppId` i `lib/stats.ts`, anropa `track()` där s
 | `login/route.ts`, `callback/route.ts` | GitHub-inloggningen |
 | `actions.ts` | Logga ut |
 | `_components/ui.tsx` | Nyckeltal, stapeldiagram, andelar och statusrutor |
+| `lib/apps.ts` | Alla appar och vad som räknas i dem |
 | `lib/stats.ts`, `lib/redis.ts` | Räknare, fellogg och databaskopplingen (delas med apparna) |
+| `scripts/check-apps.mjs` | Stoppar bygget om en app saknas i `lib/apps.ts` |
 
 ## Konfiguration
 

@@ -13,6 +13,7 @@ import Board from './board'
 import { OverDialog, PlaceDialog, Sidebar, SummaryDialog, rentDueIn, type Tone } from './panels'
 import SettingsMenu from './settings-menu'
 import Start from './start'
+import { beacon } from '@/components/PageView'
 
 /** Birgitta in a place dialog when the week's hours have run out. */
 const LAST = 'Tiden är slut för veckan, men det som inte tar tid hinner du göra här. Sedan blir det helg.'
@@ -48,6 +49,7 @@ export default function Game() {
     }
     const w = s.players.find((p) => p.id === s.winner)
     if (!recorded.current && w && !w.ai && progress(s, w).total >= 100) addBest({ name: w.name, weeks: s.week, era: s.settings.era })
+    if (!recorded.current) beacon('ek_over') // admin statistics (lib/apps.ts)
     recorded.current = true
   }, [s])
 
@@ -75,6 +77,7 @@ export default function Game() {
   const onStart = (settings: Settings, players: PlayerSetup[]) => {
     clearGame()
     begin(newGame(settings, players))
+    beacon('ek_new') // admin statistics (lib/apps.ts)
     play('week')
   }
 

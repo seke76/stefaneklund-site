@@ -1,3 +1,4 @@
+import { APPS, COMMON_METRICS, type AppId } from '@/lib/apps'
 import { countKeys, pingDb, readDaily, recentErrors } from '@/lib/stats'
 import { verifySession } from './session'
 
@@ -18,8 +19,6 @@ const WW = [
   'view_guest',
   'view_organizer',
 ] as const
-const SITE = ['view_home', 'error'] as const
-const VL = ['view_landing', 'round'] as const
 
 export type Series = { dates: string[]; values: number[] }
 /** Totals for the chosen period and the one before it, plus the daily values of the chosen one. */
@@ -39,10 +38,15 @@ function split<M extends string>(series: Record<M, number[]>, days: number) {
 /** Everything the dashboard shows. Checks the session itself, so it can never leak to a visitor. */
 export async function loadDashboard(days: number) {
   if (!(await verifySession())) throw new Error('Not signed in')
-  const [ww, site, vl, db, errors, liveEvents] = await Promise.all([
+  const [ww, apps, db, errors, liveEvents] = await Promise.all([
     readDaily('whenworks', WW, days * 2),
-    readDaily('site', SITE, days * 2),
-    readDaily('vemljuger', VL, days * 2),
+    // Every app in lib/apps.ts, with its own metrics plus shares and errors.
+    Promise.all(
+      APPS.map((a) => {
+        const keys = [...new Set([...a.metrics.map((m) => m.key), ...COMMON_METRICS.map((m) => m.key)])]
+        return readDaily(a.id, keys, days * 2)
+      }),
+    ),
     pingDb(),
     recentErrors(20),
     countKeys('ww:ev:*').catch(() => null),
@@ -52,12 +56,15 @@ export async function loadDashboard(days: number) {
     days,
     dates: ww.dates.slice(days),
     whenworks: split(ww.series, days),
-    site: split(site.series, days),
-    vemljuger: split(vl.series, days),
+    /** Per app (same order as lib/apps.ts): metric key → totals and daily values. */
+    apps: Object.fromEntries(APPS.map((a, i) => [a.id, split(apps[i].series, days)])) as Record<
+      AppId,
+      Record<string, Metric>
+    >,
     today: {
       emailSent: ww.series.email_sent[t],
       emailFailed: ww.series.email_failed[t],
-      errors: ww.series.error[t] + site.series.error[t],
+      errors: apps.reduce((n, a) => n + (a.series.error?.[t] ?? 0), 0),
     },
     health: {
       db,

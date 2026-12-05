@@ -137,6 +137,10 @@ Ny låt: lägg till den i `_lib/songs.ts` (formatet står överst i filen). Varj
 - **Begränsningar:** sparningen finns bara i den webbläsare och på den enhet där man spelar. Rensar man webbplatsdata, eller spelar i privat läge, försvinner den. Det finns en sparplats: ett nytt spel ersätter den. *Nytt spel* frågar först och raderar sedan det sparade spelet. Ett avslutat spel raderas, om man inte väljer *Spela vidare*.
 - **Ljud:** under kugghjulet finns *Musik*, *Ljud* och *Nytt spel* (`_components/settings-menu.tsx`). Ljudvalen sparas, och samma val finns i titelskärmens meny. Musiken startar först efter ett klick, eftersom webbläsare blockerar ljud som spelas automatiskt.
 
+## Statistik
+
+Tre räknare syns på [adminsidan](../admin/README.md): **besök** (`ek`), **nya spel** (`ek_new`, när ett nytt liv startas) och **avslutade spel** (`ek_over`, när spelet tar slut). De står i [`lib/apps.ts`](../../lib/apps.ts) och skickas via `/api/hit` utan någon information om spelarna.
+
 ## Inte byggt än
 
 Småstaden som valbar spelplan (där är Bistron inte ritad än), full stad med 20 platser och anpassad stad, Vårdcentralen och de andra nio nya platserna, egen musik per plats och riktiga musikspår för Småstaden.

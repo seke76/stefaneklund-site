@@ -4,8 +4,9 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
-    "start": "next start"
+    "build": "node scripts/check-apps.mjs && next build",
+    "start": "next start",
+    "check-apps": "node scripts/check-apps.mjs"
   },
   "dependencies": {
     "@upstash/redis": "^1.39.0",

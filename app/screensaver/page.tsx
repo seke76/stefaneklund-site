@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import PageView from '@/components/PageView'
 import Screensaver from './_components/screensaver'
 
 export const metadata: Metadata = {
@@ -7,5 +8,10 @@ export const metadata: Metadata = {
 }
 
 export default function ScreensaverPage() {
-  return <Screensaver />
+  return (
+    <>
+      <Screensaver />
+      <PageView page="ss" />
+    </>
+  )
 }

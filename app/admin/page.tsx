@@ -1,3 +1,4 @@
+import { APPS, COMMON_METRICS, type AppDef } from '@/lib/apps'
 import { logout } from './actions'
 import { Bars, Kpi, Share, Status, num, pct } from './_components/ui'
 import { loadDashboard, type Dashboard } from './_lib/data'
@@ -57,7 +58,7 @@ function Health({ d }: { d: Dashboard }) {
           title="Fel i apparna"
           level={d.today.errors ? 'bad' : 'good'}
           label={d.today.errors ? `${d.today.errors} i dag` : 'Inga i dag'}
-          detail={`${num(d.whenworks.error.now + d.site.error.now)} senaste ${d.days} d`}
+          detail={`${num(Object.values(d.apps).reduce((n, a) => n + (a.error?.now ?? 0), 0))} senaste ${d.days} d`}
         />
         <Status
           title="Version"
@@ -131,6 +132,7 @@ function Whenworks({ d }: { d: Dashboard }) {
                   ['Besök: arrangörssidor', w.view_organizer.now],
                   ['Mejl skickade', w.email_sent.now],
                   ['Mejl misslyckade', w.email_failed.now],
+                  ['Delningar från projektsidan', d.apps.whenworks.share.now],
                 ] as const
               ).map(([l, n]) => (
                 <tr key={l}>
@@ -146,35 +148,33 @@ function Whenworks({ d }: { d: Dashboard }) {
   )
 }
 
-function Site({ d }: { d: Dashboard }) {
+/** The standard section every app in lib/apps.ts gets: its metrics, shares and errors. */
+function AppSection({ d, app }: { d: Dashboard; app: AppDef }) {
+  const m = d.apps[app.id as keyof Dashboard['apps']]
+  const own = app.metrics as AppDef['metrics']
+  const common = COMMON_METRICS.filter((c) => app.id !== 'site' || c.key !== 'share')
   return (
     <section>
       <div className="sec-head">
-        <h2>Hemsidan</h2>
-      </div>
-      <div className="grid-3">
-        <Bars title="Besök på stefaneklund.se per dag" dates={d.dates} values={d.site.view_home.daily} />
-      </div>
-    </section>
-  )
-}
-
-function VemLjuger({ d }: { d: Dashboard }) {
-  const v = d.vemljuger
-  return (
-    <section>
-      <div className="sec-head">
-        <h2>Vem ljuger?</h2>
-        <span className="muted small">senaste {d.days} dagarna</span>
+        <h2>{app.name}</h2>
+        <span className="muted small">
+          <a href={app.path}>{app.path}</a> · senaste {d.days} dagarna
+        </span>
       </div>
       <div className="grid">
-        <Kpi label="Spelade rundor" m={v.round} days={d.days} />
-        <Kpi label="Besök" m={v.view_landing} days={d.days} />
+        {[...own, ...common].map((x) => (
+          <Kpi key={x.key} label={x.label} m={m[x.key]} days={d.days} />
+        ))}
       </div>
-      <div className="grid-3" style={{ marginTop: 12 }}>
-        <Bars title="Spelade rundor per dag" dates={d.dates} values={v.round.daily} />
-        <Bars title="Besök per dag" dates={d.dates} values={v.view_landing.daily} />
-      </div>
+      {own.some((x) => x.chart) && (
+        <div className="grid-3" style={{ marginTop: 12 }}>
+          {own
+            .filter((x) => x.chart)
+            .map((x) => (
+              <Bars key={x.key} title={`${x.label} per dag`} dates={d.dates} values={m[x.key].daily} />
+            ))}
+        </div>
+      )}
     </section>
   )
 }
@@ -254,8 +254,13 @@ export default async function AdminPage({ searchParams }: Props) {
       </header>
       <Health d={d} />
       <Whenworks d={d} />
-      <VemLjuger d={d} />
-      <Site d={d} />
+      {/* Every app in lib/apps.ts gets a section automatically. */}
+      {(APPS as readonly AppDef[])
+        .filter((a) => !a.customAdmin && a.id !== 'site')
+        .map((a) => (
+          <AppSection key={a.id} d={d} app={a} />
+        ))}
+      <AppSection d={d} app={APPS[0]} />
       <Errors d={d} />
     </main>
   )

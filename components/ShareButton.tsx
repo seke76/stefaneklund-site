@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { beacon } from './PageView'
 
 /**
  * Small "share" control for a project card. Opens the phone's share sheet where there is
@@ -10,6 +11,7 @@ export default function ShareButton({ path, title }: { path: string; title: stri
   const [copied, setCopied] = useState(false)
 
   async function share() {
+    beacon(`share:${path}`)
     const url = new URL(path, window.location.origin).toString()
     const isTouch = window.matchMedia('(pointer: coarse)').matches
     if (isTouch && navigator.share) {

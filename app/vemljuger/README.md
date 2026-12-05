@@ -82,7 +82,7 @@ Allt sparas bara i telefonens webbläsare (`localStorage`, nyckeln `vl:v1`), ald
 
 ## Statistik
 
-Två räknare syns på [adminsidan](../admin/README.md): **besök** (`view_landing`) och **spelade rundor** (`round`, en per *Starta* eller *Ny runda*). Båda skickas via `/api/hit` och sparas utan någon information om spelarna. Offline räknas ingenting.
+Två räknare syns på [adminsidan](../admin/README.md): **besök** (`view_landing`) och **spelade rundor** (`round`, en per *Starta* eller *Ny runda*). Båda står i [`lib/apps.ts`](../../lib/apps.ts) och skickas via `/api/hit` och sparas utan någon information om spelarna. Offline räknas ingenting.
 
 ## Kodens delar
 

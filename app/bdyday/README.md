@@ -125,3 +125,7 @@ Figurerna är **SVG-streckgubbar som ritas i kod**, inte bilder. De är skarpa i
 ## Data
 
 Inget sparas på servern. Historik och inställningar kommer att sparas lokalt i telefonen (IndexedDB), med export och import som backup. Just nu sparas bara språkvalet.
+
+## Statistik
+
+Fyra räknare syns på [adminsidan](../admin/README.md): **besök** på startsidan (`bd`), **besök i övningsbiblioteket** (`bd_lib`), **startade pass** (`bd_start`, när passläget öppnas) och **genomförda pass** (`bd_done`, när *Bra jobbat!* visas). De står i [`lib/apps.ts`](../../lib/apps.ts) och skickas via `/api/hit` utan någon information om användaren.

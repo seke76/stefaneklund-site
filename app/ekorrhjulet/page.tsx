@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import PageView from '@/components/PageView'
 import Game from './_components/game'
 
 export const metadata: Metadata = {
@@ -7,5 +8,10 @@ export const metadata: Metadata = {
 }
 
 export default function EkorrhjuletPage() {
-  return <Game />
+  return (
+    <>
+      <Game />
+      <PageView page="ek" />
+    </>
+  )
 }

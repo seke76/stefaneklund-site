@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import PageView from '@/components/PageView'
 import AboutSection from '@/components/AboutSection'
 import CVSection from '@/components/CVSection'
 
@@ -9,6 +10,7 @@ export default function CvPage() {
     <>
       <AboutSection />
       <CVSection />
+      <PageView page="cv" />
     </>
   )
 }
