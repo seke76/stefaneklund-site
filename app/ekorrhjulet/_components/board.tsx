@@ -151,7 +151,7 @@ export default function Board(props: BoardProps) {
             <div key={p.id} className="wanderer" style={delay} aria-hidden="true">
               <div className="wanderer-face" style={delay}>
                 <div className="wanderer-hop">
-                  <Squirrel color={p.color} pixel={board === 'pixelstaden'} />
+                  <Squirrel color={p.color} pixel={board === 'pixelstaden'} clothes={p.clothes} worn={isWorn(p)} />
                 </div>
               </div>
               <span className="token-name">{p.name}</span>
@@ -161,7 +161,7 @@ export default function Board(props: BoardProps) {
         const [x, y] = pos ?? STAND[p.location]
         return (
           <div key={p.id} className="token token-active" style={{ left: pct(x, W), top: pct(y, H), ['--c' as string]: p.color }} aria-hidden="true">
-            <Squirrel color={p.color} pixel={board === 'pixelstaden'} />
+            <Squirrel color={p.color} pixel={board === 'pixelstaden'} clothes={p.clothes} worn={isWorn(p)} />
             <span className="token-name">{p.name}</span>
           </div>
         )
@@ -240,7 +240,67 @@ function Ambient() {
   )
 }
 
-function Squirrel({ color, pixel }: { color: string; pixel: boolean }) {
+/** Clothes that are about to wear out (two weeks or less) get patches and a hole. */
+const isWorn = (p: Player) => p.clothes > 0 && p.clothesWeeksLeft <= 2
+
+/* What the squirrel wears, drawn over its body on the 48 × 60 pixel grid (4 units = one pixel).
+   0 rags, 1 everyday (t-shirt and jeans), 2 smart (shirt with collar and chinos), 3 suit and tie. */
+function Outfit({ clothes, worn, color }: { clothes: number; worn: boolean; color: string }) {
+  const r = (x: number, y: number, w: number, h: number, fill: string) => <rect x={x} y={y} width={w} height={h} fill={fill} />
+  return (
+    <g className="outfit" key={`${clothes}-${worn}`}>
+      {clothes === 0 && (
+        <>
+          {r(12, 30, 20, 14, '#8A7F6E')}
+          {r(12, 44, 4, 4, '#8A7F6E')}
+          {r(20, 44, 4, 2, '#8A7F6E')}
+          {r(28, 44, 4, 4, '#8A7F6E')}
+          {r(24, 32, 4, 4, color)}
+          {r(16, 38, 4, 4, color)}
+          {r(12, 30, 4, 2, '#6B6152')}
+        </>
+      )}
+      {clothes === 1 && (
+        <>
+          {r(12, 30, 20, 14, '#3F7FD1')}
+          {r(12, 30, 20, 2, '#5A97E6')}
+          {r(12, 44, 20, 8, '#2E4A7D')}
+          {r(20, 46, 4, 6, '#243B63')}
+        </>
+      )}
+      {clothes === 2 && (
+        <>
+          {r(12, 28, 20, 16, '#2BB5A0')}
+          {r(12, 28, 6, 4, '#FFFFFF')}
+          {r(26, 28, 6, 4, '#FFFFFF')}
+          {r(20, 32, 4, 12, '#239684')}
+          {r(12, 44, 20, 8, '#C9A66B')}
+          {r(20, 46, 4, 6, '#A9884F')}
+        </>
+      )}
+      {clothes === 3 && (
+        <>
+          {r(12, 28, 20, 24, '#23233A')}
+          {r(16, 28, 12, 4, '#FFFFFF')}
+          {r(18, 32, 8, 4, '#FFFFFF')}
+          {r(20, 30, 4, 10, '#D8323C')}
+          {r(20, 44, 4, 8, '#16162A')}
+          {r(28, 32, 4, 2, '#F2C94C')}
+        </>
+      )}
+      {worn && (
+        <>
+          {r(24, 36, 6, 6, '#C9A12E')}
+          {r(26, 38, 2, 2, '#8E6E16')}
+          {r(14, 32, 4, 4, color)}
+          {r(16, 46, 2, 4, '#1A1A2E')}
+        </>
+      )}
+    </g>
+  )
+}
+
+function Squirrel({ color, pixel, clothes = 1, worn = false }: { color: string; pixel: boolean; clothes?: number; worn?: boolean }) {
   if (pixel)
     return (
       <svg viewBox="0 0 48 60" width="100%" shapeRendering="crispEdges">
@@ -250,6 +310,7 @@ function Squirrel({ color, pixel }: { color: string; pixel: boolean }) {
         <rect x="28" y="28" width="8" height="12" fill="#B85A22" />
         <rect x="12" y="28" width="20" height="24" fill={color} />
         <rect x="12" y="36" width="8" height="12" fill="#FFE2C2" />
+        <Outfit clothes={clothes} worn={worn} color={color} />
         <rect x="4" y="12" width="20" height="18" fill={color} />
         <rect x="16" y="4" width="6" height="8" fill={color} />
         <rect x="8" y="18" width="4" height="4" fill="#1A1A2E" />

@@ -1941,3 +1941,23 @@ input {
     padding: 0 6px;
   }
 }
+
+/* New or worn-out clothes on the squirrel blink in once, so the change is noticed. */
+.outfit {
+  animation: outfit-new 0.9s steps(1);
+}
+@keyframes outfit-new {
+  0%,
+  40% {
+    opacity: 0;
+  }
+  20%,
+  60% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .outfit {
+    animation: none;
+  }
+}
