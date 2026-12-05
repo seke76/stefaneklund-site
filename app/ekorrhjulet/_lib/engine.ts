@@ -1074,14 +1074,29 @@ export function endTurn(state: GameState): GameState {
   p.spentThisWeek = 0
   p.location = 'lagenheten'
 
-  // Winner?
-  if (progressAll(s, p)) {
+  // Winner? (Not again once the players have chosen to keep playing.)
+  if (!s.freePlay && progressAll(s, p)) {
     s.winner = p.id
     s.over = true
     return s
   }
 
-  // Next player, or next week
+  nextTurn(s)
+  return s
+}
+
+/** After a win or the week cap: keep playing the same lives, with no more winning or week cap. */
+export function keepPlaying(state: GameState): GameState {
+  const s = clone(state)
+  const cappedOut = s.settings.weekCap !== null && s.week > s.settings.weekCap
+  s.over = false
+  s.freePlay = true
+  s.settings.weekCap = null
+  if (!cappedOut) nextTurn(s) // a win stops before the turn moves on; the week cap stops after
+  return s
+}
+
+function nextTurn(s: GameState) {
   s.turn += 1
   if (s.turn >= s.players.length) {
     s.turn = 0
@@ -1093,7 +1108,6 @@ export function endTurn(state: GameState): GameState {
       s.over = true
     }
   }
-  return s
 }
 
 const progressAll = (s: GameState, p: Player) => {

@@ -1705,12 +1705,6 @@ input {
 .theme-pixelstaden .settings-sep {
   background: #3a4590;
 }
-.arcade-error {
-  margin: 4px 0 0;
-  color: #ff9e9e;
-  font-size: 24px;
-}
-
 /* "How much?" inside the place window (bank). */
 .amount {
   margin-top: 8px;
@@ -2036,4 +2030,15 @@ input {
   .place-flag {
     animation: none;
   }
+}
+
+/* Game over: keep playing or start a new life. */
+.over-choices {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 10px;
+}
+.over-note {
+  margin: 10px 0 0;
+  opacity: 0.75;
 }

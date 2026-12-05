@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { playAiTurn } from '../_lib/ai'
-import { betterJobAvailable, clock, current, endTurn, genitive, kr, moveTo, newGame, perform, progress, travelHours } from '../_lib/engine'
-import { addBest, clearGame, downloadSave, loadGame, loadPrefs, parseSave, saveGame, savePrefs, type Prefs } from '../_lib/save'
+import { betterJobAvailable, clock, current, endTurn, genitive, keepPlaying, kr, moveTo, newGame, perform, progress, travelHours } from '../_lib/engine'
+import { addBest, clearGame, loadGame, loadPrefs, saveGame, savePrefs, type Prefs } from '../_lib/save'
 import { HOURS_PER_WEEK } from '../_lib/data'
 import { birgittaGreeting, birgittaTip } from '../_lib/tips'
 import { playSong, setTheme, sfx, stopMusic, type Sfx } from '../_lib/sound'
@@ -83,14 +83,6 @@ export default function Game() {
     if (g) begin(g)
   }
 
-  const onImport = async (file: File) => {
-    const g = parseSave(await file.text())
-    if (typeof g === 'string') return g
-    saveGame(g)
-    begin(g)
-    return null
-  }
-
   const togglePref = (k: keyof Prefs) => {
     const next = { ...prefs, [k]: !prefs[k] }
     setPrefs(next)
@@ -132,7 +124,7 @@ export default function Game() {
   const [fresh, setFresh] = useState(true)
   useEffect(() => setFresh(true), [s?.week, s?.turn])
 
-  if (!s) return <Start onInteract={() => playSong('title', prefs.music)} saved={saved} prefs={prefs} onTogglePref={togglePref} onContinue={onContinue} onImport={onImport} onStart={onStart} />
+  if (!s) return <Start onInteract={() => playSong('title', prefs.music)} saved={saved} prefs={prefs} onTogglePref={togglePref} onContinue={onContinue} onStart={onStart} />
 
   const p = current(s)
   const busy = !!walking || !!openPlace || !!s.summary || aiBusy || s.over
@@ -230,6 +222,7 @@ export default function Game() {
       <header className="hud">
         <span className="logo">{pixel ? 'EKORRHJULET' : 'Ekorrhjulet'}</span>
         <span className="pill">Vecka {s.week}{s.settings.weekCap ? ` av ${s.settings.weekCap}` : ''}</span>
+          {s.freePlay && <span className="pill">Fritt spel</span>}
         {p.housing !== 'soffa' && (
           <span
             className={`pill${(p.rentArrears ?? 0) > 0 || (rentDueIn(s) === 0 && (p.rentCredit ?? 0) < p.rent) ? ' pill-warn' : ''}`}
@@ -248,7 +241,7 @@ export default function Game() {
           <span className="dot" style={{ background: p.color }} /> {genitive(p.name)} tur
         </span>
         <span className="hud-right">
-          <SettingsMenu prefs={prefs} onToggle={togglePref} onSave={() => saveGame(s)} onSaveAndQuit={saveAndQuit} onDownload={() => downloadSave(s)} onNewGame={newGameClick} />
+          <SettingsMenu prefs={prefs} onToggle={togglePref} onSave={() => saveGame(s)} onSaveAndQuit={saveAndQuit} onNewGame={newGameClick} />
         </span>
       </header>
 
@@ -305,7 +298,16 @@ export default function Game() {
       </div>
 
       {s.summary && <SummaryDialog s={s} onNext={closeSummary} />}
-      {!s.summary && s.over && <OverDialog s={s} onNew={newGameClick} />}
+      {!s.summary && s.over && (
+        <OverDialog
+          s={s}
+          onNew={newGameClick}
+          onContinue={() => {
+            setS(keepPlaying(s))
+            setFresh(true)
+          }}
+        />
+      )}
     </div>
   )
 }

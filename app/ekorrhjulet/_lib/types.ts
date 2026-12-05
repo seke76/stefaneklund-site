@@ -132,6 +132,7 @@ export type GameState = {
   summary: WeekSummary | null // shown between turns
   winner: number | null
   over: boolean
+  freePlay?: boolean // the game was won (or the week cap reached) and the players chose to keep playing
   log: string[] // short messages for the current turn (toasts)
 }
 

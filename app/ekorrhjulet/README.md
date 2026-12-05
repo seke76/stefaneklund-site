@@ -54,6 +54,7 @@ flowchart LR
 - **Banken frågar hur mycket:** *Sätt in*, *Ta ut*, *Låna*, *Betala av* och köp/sälj av fonder öppnar en beloppsväljare med snabbval, *Allt*, eget belopp och reglage. Plånbok och bank visas tydligt, både i fönstrets topp och i väljaren. Alla platsfönster visar *Plånbok X kr*.
 - **Platsfönstret** täcker bara kartan på datorn, så sidopanelen syns hela tiden. När en mätare eller ett mål ändras glider stapeln, lyser upp och visar en kort etikett som *+4* eller *−2*.
 - **När timmarna tar slut** (mindre än en halvtimme kvar) går spelet automatiskt till helgen efter en kort paus. Man kan också avsluta veckan tidigare själv. Är man inne på en plats när tiden tar slut, eller hinner precis fram dit, får man göra klart det som inte tar tid (köp, bank, betalningar). Birgitta säger det överst i rutan, knappen heter *Gå ut och ta helg*, och helgen börjar när man går ut.
+- **Vinst:** när någon når alla mål (eller veckotaket nås) kan man välja *Spela vidare* eller *Nytt spel*. Spelar man vidare fortsätter samma liv utan veckotak och utan ny vinst, och toppraden visar *Fritt spel*. En vinst hamnar i Bästa liv i båda fallen.
 - **Helgen:** en sammanfattning per spelare med lön, utgifter, helgaktivitet, veckans händelse och ställningen.
 
 ## Regler i korthet
@@ -131,10 +132,9 @@ Ny låt: lägg till den i `_lib/songs.ts` (formatet står överst i filen). Varj
 **Spelet sparas i webbläsaren** (`localStorage`, se `_lib/save.ts`). Ingenting skickas till någon server och det finns inga konton.
 
 - **Automatiskt:** efter varje drag sparas hela spelet. Stänger man fliken och kommer tillbaka finns *Fortsätt (vecka X)* på titelskärmen.
-- **Spara spelet** (i kugghjulsmenyn) sparar direkt och bekräftar *Sparat i den här webbläsaren*. Tillåter inte webbläsaren sparning (till exempel privat läge eller blockerad lagring) står det i stället att man ska ladda ner en sparfil.
+- **Spara spelet** (i kugghjulsmenyn) sparar direkt och bekräftar *Sparat i den här webbläsaren*. Tillåter inte webbläsaren sparning (till exempel privat läge eller blockerad lagring) står det i stället att spelet fungerar men inte sparas.
 - **Spara och avsluta** sparar och går till titelskärmen. Spelet kan fortsättas därifrån.
-- **Ladda ner sparfil** ger en fil (`ekorrhjulet-vecka-X.json`). Med *Ladda sparfil* på titelskärmen kan den läsas in igen, även i en annan webbläsare eller på en annan dator. Filen kontrolleras först, och en felaktig fil ger ett meddelande i stället för att starta.
-- **Begränsningar:** sparningen finns bara i den webbläsare och på den enhet där man spelar. Rensar man webbplatsdata, eller spelar i privat läge, försvinner den. Det finns en sparplats: ett nytt spel ersätter den. *Nytt spel* frågar först och raderar sedan det sparade spelet. Ett avslutat spel raderas.
+- **Begränsningar:** sparningen finns bara i den webbläsare och på den enhet där man spelar. Rensar man webbplatsdata, eller spelar i privat läge, försvinner den. Det finns en sparplats: ett nytt spel ersätter den. *Nytt spel* frågar först och raderar sedan det sparade spelet. Ett avslutat spel raderas, om man inte väljer *Spela vidare*.
 - **Ljud:** under kugghjulet finns *Musik*, *Ljud* och *Nytt spel* (`_components/settings-menu.tsx`). Ljudvalen sparas, och samma val finns i titelskärmens meny. Musiken startar först efter ett klick, eftersom webbläsare blockerar ljud som spelas automatiskt.
 
 ## Inte byggt än

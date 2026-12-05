@@ -8,7 +8,6 @@ type Props = {
   onToggle: (k: keyof Prefs) => void
   onSave: () => boolean
   onSaveAndQuit: () => void
-  onDownload: () => void
   onNewGame: () => void
 }
 
@@ -16,7 +15,7 @@ type Props = {
  * The cog in the top bar. The game also saves itself in the browser after every move; "Spara spelet"
  * does it right away and says so. "Nytt spel" asks once more before ending the game.
  */
-export default function SettingsMenu({ prefs, onToggle, onSave, onSaveAndQuit, onDownload, onNewGame }: Props) {
+export default function SettingsMenu({ prefs, onToggle, onSave, onSaveAndQuit, onNewGame }: Props) {
   const [open, setOpen] = useState(false)
   const [confirm, setConfirm] = useState(false)
   const [saved, setSaved] = useState<null | boolean>(null)
@@ -55,14 +54,11 @@ export default function SettingsMenu({ prefs, onToggle, onSave, onSaveAndQuit, o
           </button>
           {saved !== null && (
             <p className={`settings-note${saved ? '' : ' warn'}`} role="status">
-              {saved ? 'Sparat i den här webbläsaren.' : 'Webbläsaren tillåter inte sparning (privat läge?). Ladda ner en sparfil i stället.'}
+              {saved ? 'Sparat i den här webbläsaren.' : 'Webbläsaren tillåter inte sparning (privat läge?). Spelet fungerar, men sparas inte.'}
             </p>
           )}
           <button type="button" role="menuitem" onClick={onSaveAndQuit}>
             Spara och avsluta
-          </button>
-          <button type="button" role="menuitem" onClick={onDownload}>
-            Ladda ner sparfil
           </button>
           <div className="settings-sep" />
           <button type="button" role="menuitemcheckbox" aria-checked={prefs.music} onClick={() => onToggle('music')}>

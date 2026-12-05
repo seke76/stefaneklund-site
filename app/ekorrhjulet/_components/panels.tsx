@@ -468,7 +468,7 @@ export function SummaryDialog({ s, onNext }: { s: GameState; onNext: () => void 
   )
 }
 
-export function OverDialog({ s, onNew }: { s: GameState; onNew: () => void }) {
+export function OverDialog({ s, onNew, onContinue }: { s: GameState; onNew: () => void; onContinue: () => void }) {
   const ref = useFocusOnOpen()
   const w = s.players.find((p) => p.id === s.winner)
   return (
@@ -477,9 +477,15 @@ export function OverDialog({ s, onNew }: { s: GameState; onNew: () => void }) {
         <p className="kicker">Vecka {s.week}</p>
         <h2 id="over-title">{w ? `${w.name} vann livet!` : 'Spelet är slut'}</h2>
         <p>{w?.ai ? 'Egon och hans fjorton lampor står som segrare. Revansch?' : 'Ekorrhjulet stannar för en stund. Grattis!'}</p>
-        <button type="button" className="btn btn-big" onClick={onNew}>
-          Nytt spel
-        </button>
+        <div className="over-choices">
+          <button type="button" className="btn btn-big" onClick={onContinue}>
+            Spela vidare
+          </button>
+          <button type="button" className="btn" onClick={onNew}>
+            Nytt spel
+          </button>
+        </div>
+        <p className="over-note">Spelar du vidare fortsätter samma liv, utan veckotak och utan ny vinst. Bara för att det är kul.</p>
       </div>
     </div>
   )
