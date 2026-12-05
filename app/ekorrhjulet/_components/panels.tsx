@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { CLOTHES_NAME, HOURS_PER_WEEK, JOBS, PLACES, RENT_EVERY, placeName } from '../_lib/data'
-import { actionsAt, clock, genitive, hasFridge, jobOf, kr, lycka, progress, status, trygghet, utveckling } from '../_lib/engine'
+import { actionsAt, clock, genitive, hasFridge, jobOf, kr, perkOf, lycka, progress, status, trygghet, utveckling } from '../_lib/engine'
 import type { Action, GameState, PlaceId, Player } from '../_lib/types'
 import Birgitta from './birgitta'
 
@@ -122,6 +122,12 @@ export function Sidebar({ s, p, onEndWeek, busy }: { s: GameState; p: Player; on
             {CLOTHES_NAME[p.clothes]}
             {p.clothes > 0 ? ` (${p.clothesWeeksLeft} v)` : ''}
           </dd>
+          {perkOf(p) && (
+            <>
+              <dt>Förmån</dt>
+              <dd>{perkOf(p)!.short}</dd>
+            </>
+          )}
           <dt>Erfarenhet</dt>
           <dd>
             {p.experience} v · pålitlighet {p.dependability}

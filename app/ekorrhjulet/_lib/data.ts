@@ -42,8 +42,8 @@ export type Job = {
 }
 
 export const JOBS: Job[] = [
-  { id: 'disk', level: 1, name: { nutid: 'Hyllplockare', '1994': 'Hyllplockare' }, place: 'kvickkop', wage: 130, degrees: [], experience: 0, clothes: 0, dependability: 0 },
-  { id: 'lager', level: 2, name: { nutid: 'Lagerarbetare', '1994': 'Lagerarbetare' }, place: 'pryl', wage: 165, degrees: [], experience: 0, clothes: 0, dependability: 0, healthPerShift: -3 },
+  { id: 'disk', level: 1, name: { nutid: 'Hyllplockare', '1994': 'Hyllplockare' }, place: 'kvickkop', wage: 150, degrees: [], experience: 0, clothes: 0, dependability: 0 },
+  { id: 'lager', level: 2, name: { nutid: 'Lagerarbetare', '1994': 'Lagerarbetare' }, place: 'pryl', wage: 156, degrees: [], experience: 0, clothes: 0, dependability: 0, healthPerShift: -3 },
   { id: 'kassa', level: 3, name: { nutid: 'Kassabiträde', '1994': 'Kassabiträde' }, place: 'kvickkop', wage: 175, degrees: [], experience: 1, clothes: 1, dependability: 10 },
   { id: 'kundtjanst', level: 4, name: { nutid: 'Kundtjänst', '1994': 'Telefonist' }, place: 'banken', wage: 182, degrees: ['gymnasie'], experience: 2, clothes: 1, dependability: 20 },
   { id: 'saljare', level: 5, name: { nutid: 'Säljare', '1994': 'Videobutiksbiträde' }, place: 'pryl', wage: 200, degrees: ['gymnasie'], experience: 4, clothes: 2, dependability: 30 },
@@ -197,3 +197,18 @@ export const HOME_ACTIVITIES: HomeActivity[] = [
   { id: 'boardgame', label: { '1994': 'Spela Monopol med grannarna', nutid: 'Spelkväll med grannarna' }, hours: 2, cost: 0, health: 0, relations: 6, says: { '1994': 'Monopol tog fyra timmar och en vänskap knakade lite. Ni skrattade ändå.', nutid: 'Spelkvällen blev lång. Ingen läste reglerna, alla hittade på egna.' } },
 ]
 export const HOME_PER_WEEK = 4
+
+/*
+ * What it's worth to work somewhere, besides the wage: staff discounts in the shops, a cheaper loan at the bank,
+ * free training through the job centre's wellness benefit, and housing-queue priority at Bostadsbolaget.
+ * `short` is shown on the job cards at Jobbtorget and in the sidebar.
+ */
+export type Perk = { short: string; discount?: number }
+export const EMPLOYER_PERKS: Partial<Record<PlaceId, Perk>> = {
+  kvickkop: { short: 'Personalrabatt 30 % på Kvickköp', discount: 0.3 },
+  pryl: { short: 'Personalrabatt 25 % på Prylpalatset', discount: 0.25 },
+  mobel: { short: 'Personalrabatt 25 % på möbler', discount: 0.25 },
+  banken: { short: 'Halva räntan på banklån' },
+  jobbtorget: { short: 'Gratis träning på Gymmet' },
+  bostad: { short: 'Dubbla köpoäng i bostadskön' },
+}
