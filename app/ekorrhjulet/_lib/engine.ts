@@ -5,6 +5,7 @@ import {
   CLOTHES_NAME,
   COURSES,
   EGON_QUIPS,
+  EMPLOYER_PERKS,
   ERA_PRICE,
   BAR_FOOD_PRICE,
   DINNER_PRICE,
@@ -23,6 +24,8 @@ import {
   INTEREST,
   ITEMS,
   JOBS,
+  OVERWORK_HOURS,
+  BURNOUT_HOURS,
   PLACES,
   QUEUE_POINTS_NEEDED,
   RENT_EVERY,
@@ -331,6 +334,20 @@ export function betterJobAvailable(s: GameState, p: Player) {
   return JOBS.some((j) => j.level > level && !meetsJob(s, p, j))
 }
 
+/** The perk of the player's workplace, if any (see EMPLOYER_PERKS). */
+export const perkOf = (p: Player) => {
+  const job = jobOf(p)
+  return job ? EMPLOYER_PERKS[job.place] : undefined
+}
+
+/** Staff price at the player's own workplace; full price anywhere else. */
+function staffPrice(p: Player, place: PlaceId, cost: number) {
+  const perk = jobOf(p)?.place === place ? perkOf(p) : undefined
+  return perk?.discount ? round(cost * (1 - perk.discount)) : cost
+}
+
+const instWeekly = (s: GameState, p: Player, it: Item) => round((staffPrice(p, it.place, price(s, it.price)) * 1.2) / 24 + price(s, 39))
+
 /** Everything the current player can do where they stand. */
 export function actionsAt(s: GameState): Action[] {
   const p = current(s)
@@ -338,13 +355,17 @@ export function actionsAt(s: GameState): Action[] {
   const hour = clock(p.hoursLeft).hour
   const out: Action[] = []
   const add = (a: Action) => out.push({ ...a, disabled: a.disabled ?? ok(p, a) })
+  const staff = (cost: number) => staffPrice(p, p.location, cost)
+  const staffNote = staff(100) < 100 ? ` · personalrabatt ${100 - staff(100)} %` : ''
   const job = jobOf(p)
 
   if (job && job.place === p.location) {
     const w = p.wage
     const garnish = p.inkasso > 0 ? ' (hälften går till inkasso)' : ''
-    add({ id: 'work4', group: 'Jobb', label: `Jobba 4 h som ${job.name[era].toLowerCase()}`, hours: 4, cost: -w * 4, note: `+${kr(w * 4)}${garnish}` })
-    add({ id: 'work8', group: 'Jobb', label: 'Jobba 8 h', hours: 8, cost: -w * 8, note: `+${kr(w * 8)}${garnish}` })
+    const tired = (h: number) =>
+      p.workedThisWeek > OVERWORK_HOURS ? ' · du jobbar redan för mycket' : p.workedThisWeek + h > OVERWORK_HOURS ? ` · över ${OVERWORK_HOURS} h tär på hälsan` : ''
+    add({ id: 'work4', group: 'Jobb', label: `Jobba 4 h som ${job.name[era].toLowerCase()}`, hours: 4, cost: -w * 4, note: `+${kr(w * 4)}${garnish}${tired(4)}` })
+    add({ id: 'work8', group: 'Jobb', label: 'Jobba 8 h', hours: 8, cost: -w * 8, note: `+${kr(w * 8)}${garnish}${tired(8)}` })
     add({
       id: 'raise',
       group: 'Jobb',
@@ -391,14 +412,16 @@ export function actionsAt(s: GameState): Action[] {
       // Every job on the career ladder, the player's own included, with the wage even when it can't be applied for yet.
       for (const j of JOBS) {
         const wage = `${kr(price(s, j.wage))}/h`
-        const why = j.id === p.jobId ? 'ditt jobb nu' : meetsJob(s, p, j)
+        const perk = EMPLOYER_PERKS[j.place]?.short
+        const perkLower = perk && perk.charAt(0).toLowerCase() + perk.slice(1)
+        const why = j.id === p.jobId ? ['ditt jobb nu', perkLower].filter(Boolean).join(' · ') : meetsJob(s, p, j)
         add({
           id: `apply:${j.id}`,
           group: 'Lediga jobb',
           label: `${j.name[era]} · ${placeName(j.place, era)}`,
           hours: 1,
           cost: 0,
-          note: wage,
+          note: [wage, perkLower].filter(Boolean).join(' · '),
           disabled: why ? `${wage} · ${why.charAt(0).toLowerCase()}${why.slice(1)}` : closed,
         })
       }
@@ -446,7 +469,7 @@ export function actionsAt(s: GameState): Action[] {
         label: 'Låna pengar',
         hours: 0.5,
         cost: 0,
-        note: `${INTEREST[era].loan * 100} % ränta/år · högst ${kr(maxLoan)}`,
+        note: `${INTEREST[era].loan * 100 * (job?.place === 'banken' ? 0.5 : 1)} % ränta/år${job?.place === 'banken' ? ' (personallån)' : ''} · högst ${kr(maxLoan)}`,
         amount: { max: maxLoan, step: 1000 },
         disabled: !job ? 'Banken lånar inte ut till arbetslösa' : maxLoan < 1000 ? 'Du får inte låna mer' : undefined,
       })
@@ -480,13 +503,13 @@ export function actionsAt(s: GameState): Action[] {
         group: 'Mat',
         label: 'Matkasse för en vecka',
         hours: 0,
-        cost: price(s, FOOD_PRICE),
-        note: p.foodPortions ? `Hemma: mat för ${p.foodPortions} v · äts automatiskt` : 'Maten äts hemma automatiskt',
+        cost: staff(price(s, FOOD_PRICE)),
+        note: (p.foodPortions ? `Hemma: mat för ${p.foodPortions} v · äts automatiskt` : 'Maten äts hemma automatiskt') + staffNote,
         // No fridge? You may still buy it: it goes bad at the weekend. Players learn the hard way.
         disabled: p.foodPortions >= FRIDGE_WEEKS ? (fridge ? 'Kylskåpet är fullt' : 'Du har redan mat hemma') : undefined,
       })
       for (const c of CLOTHES) {
-        add({ id: `clothes:${c.level}`, group: 'Kläder', label: `Köp ${c.name.toLowerCase()}`, hours: 0, cost: price(s, c.price), note: `Håller ca ${c.weeks} veckor` })
+        add({ id: `clothes:${c.level}`, group: 'Kläder', label: `Köp ${c.name.toLowerCase()}`, hours: 0, cost: staff(price(s, c.price)), note: `Håller ca ${c.weeks} veckor${staffNote}` })
       }
       break
     }
@@ -494,13 +517,13 @@ export function actionsAt(s: GameState): Action[] {
     case 'pryl': {
       for (const it of items(s).filter((i) => i.place === p.location)) {
         const owned = p.items.includes(it.id) ? 'Du har redan en' : undefined
-        const pr = price(s, it.price)
-        const effects = [`Status +${it.status}`, it.happy ? `trivsel +${it.happy}` : '', it.rest ? 'bättre vila' : '', it.travel ? 'kortare restid' : '']
+        const pr = staff(price(s, it.price))
+        const effects = [staffNote && `personalrabatt ${100 - staff(100)} %`, `Status +${it.status}`, it.happy ? `trivsel +${it.happy}` : '', it.rest ? 'bättre vila' : '', it.travel ? 'kortare restid' : '']
           .filter(Boolean)
           .join(', ')
         add({ id: `buy:${it.id}`, group: 'Köp', label: `${it.name}`, hours: 0, cost: pr, note: effects, disabled: owned, short: `Köp ${kr(pr)}` })
         if (p.location === 'pryl') {
-          const weekly = round((pr * 1.2) / 24 + price(s, 39))
+          const weekly = instWeekly(s, p, it)
           add({ id: `inst:${it.id}`, group: 'Avbetalning', label: `${it.name} på avbetalning`, hours: 0, cost: 0, note: `0 kr idag, ${kr(weekly)}/vecka i 24 veckor`, disabled: owned, short: `Avbetala ${kr(weekly)}/v` })
         }
       }
@@ -576,7 +599,8 @@ export function actionsAt(s: GameState): Action[] {
         note: p.gymCard > 0 ? `Gäller ${p.gymCard} v till` : 'Träna utan dagsavgift',
         disabled: p.gymCard > 2 ? `Kortet gäller ${p.gymCard} veckor till` : undefined,
       })
-      add({ id: 'train', label: 'Träna 2 h', hours: 2, cost: p.gymCard ? 0 : price(s, GYM_DAYPASS), note: 'Hälsa +8' })
+      const wellness = jobOf(p)?.place === 'jobbtorget'
+      add({ id: 'train', label: 'Träna 2 h', hours: 2, cost: p.gymCard || wellness ? 0 : price(s, GYM_DAYPASS), note: wellness ? 'Hälsa +8 · gratis med friskvården' : 'Hälsa +8' })
       break
     }
   }
@@ -616,6 +640,12 @@ export function perform(state: GameState, id: string, amount?: number): GameStat
       const job = jobOf(p)!
       if (job.healthPerShift) p.health = clamp(p.health + (job.healthPerShift * h) / 4)
       say(`Du jobbade ${h} h och tjänade ${kr(pay)}.`)
+      const wk = p.workedThisWeek
+      if (wk > BURNOUT_HOURS)
+        say(`Se upp! ${wk} h den här veckan är alldeles för mycket. Två sådana veckor i rad och du blir utbränd.`)
+      else if (wk > OVERWORK_HOURS)
+        say(`Se upp, du jobbar för mycket! ${wk} h den här veckan kostar hälsa −10 i helgen. Ta hand om dig så du inte mår dåligt.`)
+      else if (wk > OVERWORK_HOURS - 8) say(`Du har jobbat ${wk} h den här veckan. Över ${OVERWORK_HOURS} h börjar det ta på hälsan.`)
       break
     }
     case 'raise': {
@@ -697,7 +727,7 @@ export function perform(state: GameState, id: string, amount?: number): GameStat
       if (p.studyHours[c.id] >= c.hours) {
         p.degrees.push(c.id)
         p.enrolled = null
-        say(`Examen! Du är klar med ${c.name}.`)
+        say(`Grattis! Du har tagit examen i ${c.name}!`)
       } else say(`Du pluggade ${h} h. ${c.hours - p.studyHours[c.id]} h kvar.`)
       break
     }
@@ -783,9 +813,8 @@ export function perform(state: GameState, id: string, amount?: number): GameStat
     }
     case 'inst': {
       const it = itemOf(s, arg)!
-      const pr = price(s, it.price)
       p.items.push(it.id)
-      p.installments.push({ item: it.name, weekly: round((pr * 1.2) / 24 + price(s, 39)), weeksLeft: 24 })
+      p.installments.push({ item: it.name, weekly: instWeekly(s, p, it), weeksLeft: 24 })
       say(`${it.name} är din! Första avbetalningen dras i helgen.`)
       break
     }
@@ -897,11 +926,11 @@ export function endTurn(state: GameState): GameState {
 
   // Body and relations
   p.health = clamp(p.health - 10)
-  if (p.workedThisWeek > 45) {
+  if (p.workedThisWeek > OVERWORK_HOURS) {
     p.health = clamp(p.health - 10)
-    add('Du jobbade över 45 timmar. Hälsa −10', undefined, 'bad')
+    add(`Du jobbade över ${OVERWORK_HOURS} timmar. Hälsa −10`, undefined, 'bad')
   }
-  p.overworkStreak = p.workedThisWeek > 50 ? p.overworkStreak + 1 : 0
+  p.overworkStreak = p.workedThisWeek > BURNOUT_HOURS ? p.overworkStreak + 1 : 0
   if (p.overworkStreak >= 2) {
     p.health = clamp(p.health - 30)
     p.overworkStreak = 0
@@ -965,7 +994,7 @@ export function endTurn(state: GameState): GameState {
   // Money that moves every week
   const rates = INTEREST[era]
   if (p.bank > 0) p.bank = round(p.bank * (1 + rates.save / 52))
-  if (p.loan > 0) p.loan = round(p.loan * (1 + rates.loan / 52))
+  if (p.loan > 0) p.loan = round(p.loan * (1 + (rates.loan * (jobOf(p)?.place === 'banken' ? 0.5 : 1)) / 52))
   const idx = 0.0015 + (rand(s) - 0.5) * 0.06 - (s.crisisWeeks > 0 ? 0.02 : 0)
   p.indexFund = round(p.indexFund * (1 + idx))
   let tech = 0.003 + (rand(s) - 0.5) * 0.2 - (s.crisisWeeks > 0 ? 0.04 : 0)
@@ -1018,7 +1047,7 @@ export function endTurn(state: GameState): GameState {
     p.relations = clamp(p.relations - 5)
     p.health = clamp(p.health - 5)
   }
-  if (p.inQueue) p.queuePoints += 1
+  if (p.inQueue) p.queuePoints += jobOf(p)?.place === 'bostad' ? 2 : 1
 
   // Långfingrade Leffe at home
   const stealable = p.items.filter((id) => !itemOf(s, id)?.fridge) // a fridge is too heavy to carry off

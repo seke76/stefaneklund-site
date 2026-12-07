@@ -41,15 +41,34 @@ export type Job = {
   healthPerShift?: number // health change per 4 h shift
 }
 
+/** Hours of work in a week before it costs health at the weekend; over BURNOUT_HOURS two weeks running burns you out. */
+export const OVERWORK_HOURS = 45
+export const BURNOUT_HOURS = 50
+
 export const JOBS: Job[] = [
-  { id: 'disk', level: 1, name: { nutid: 'Hyllplockare', '1994': 'Hyllplockare' }, place: 'kvickkop', wage: 130, degrees: [], experience: 0, clothes: 0, dependability: 0 },
-  { id: 'lager', level: 2, name: { nutid: 'Lagerarbetare', '1994': 'Lagerarbetare' }, place: 'pryl', wage: 165, degrees: [], experience: 0, clothes: 0, dependability: 0, healthPerShift: -3 },
+  { id: 'disk', level: 1, name: { nutid: 'Hyllplockare', '1994': 'Hyllplockare' }, place: 'kvickkop', wage: 150, degrees: [], experience: 0, clothes: 0, dependability: 0 },
+  { id: 'lager', level: 2, name: { nutid: 'Lagerarbetare', '1994': 'Lagerarbetare' }, place: 'pryl', wage: 156, degrees: [], experience: 0, clothes: 0, dependability: 0, healthPerShift: -3 },
+  { id: 'lokalvard', level: 2, name: { nutid: 'Lokalvårdare', '1994': 'Städare' }, place: 'jobbtorget', wage: 152, degrees: [], experience: 0, clothes: 0, dependability: 0, healthPerShift: -2 },
   { id: 'kassa', level: 3, name: { nutid: 'Kassabiträde', '1994': 'Kassabiträde' }, place: 'kvickkop', wage: 175, degrees: [], experience: 1, clothes: 1, dependability: 10 },
+  { id: 'mobelbarare', level: 3, name: { nutid: 'Möbelbärare', '1994': 'Möbelbärare' }, place: 'mobel', wage: 172, degrees: [], experience: 1, clothes: 0, dependability: 10, healthPerShift: -3 },
+  { id: 'fastighetsskotare', level: 3, name: { nutid: 'Fastighetsskötare', '1994': 'Vaktmästare' }, place: 'bostad', wage: 178, degrees: [], experience: 1, clothes: 1, dependability: 10, healthPerShift: -2 },
   { id: 'kundtjanst', level: 4, name: { nutid: 'Kundtjänst', '1994': 'Telefonist' }, place: 'banken', wage: 182, degrees: ['gymnasie'], experience: 2, clothes: 1, dependability: 20 },
+  { id: 'reception', level: 4, name: { nutid: 'Receptionist', '1994': 'Receptionist' }, place: 'jobbtorget', wage: 180, degrees: ['gymnasie'], experience: 2, clothes: 1, dependability: 20 },
   { id: 'saljare', level: 5, name: { nutid: 'Säljare', '1994': 'Videobutiksbiträde' }, place: 'pryl', wage: 200, degrees: ['gymnasie'], experience: 4, clothes: 2, dependability: 30 },
+  { id: 'skiftledare', level: 5, name: { nutid: 'Skiftledare', '1994': 'Förste kassör' }, place: 'kvickkop', wage: 205, degrees: ['gymnasie'], experience: 5, clothes: 2, dependability: 30 },
+  { id: 'mobelsaljare', level: 5, name: { nutid: 'Inredningssäljare', '1994': 'Möbelsäljare' }, place: 'mobel', wage: 200, degrees: ['gymnasie'], experience: 4, clothes: 2, dependability: 30 },
+  { id: 'uthyrare', level: 5, name: { nutid: 'Uthyrare', '1994': 'Bostadsförmedlare' }, place: 'bostad', wage: 205, degrees: ['gymnasie'], experience: 4, clothes: 2, dependability: 30 },
   { id: 'handlaggare', level: 6, name: { nutid: 'Handläggare', '1994': 'Sekreterare' }, place: 'jobbtorget', wage: 230, degrees: ['ekonomi'], experience: 10, clothes: 2, dependability: 40 },
+  { id: 'radgivare', level: 6, name: { nutid: 'Bankrådgivare', '1994': 'Banktjänsteman' }, place: 'banken', wage: 240, degrees: ['ekonomi'], experience: 10, clothes: 2, dependability: 40 },
+  { id: 'tekniker', level: 6, name: { nutid: 'Mobilreparatör', '1994': 'Tv-reparatör' }, place: 'pryl', wage: 235, degrees: ['teknik'], experience: 8, clothes: 1, dependability: 40 },
+  { id: 'fastighetstekniker', level: 6, name: { nutid: 'Fastighetstekniker', '1994': 'Fastighetstekniker' }, place: 'bostad', wage: 238, degrees: ['teknik'], experience: 8, clothes: 1, dependability: 40 },
   { id: 'projektledare', level: 7, name: { nutid: 'Projektledare', '1994': 'Inköpare' }, place: 'mobel', wage: 310, degrees: ['ekonomi', 'ledarskap'], experience: 20, clothes: 3, dependability: 50 },
+  { id: 'butikschef', level: 7, name: { nutid: 'Butikschef', '1994': 'Föreståndare' }, place: 'kvickkop', wage: 295, degrees: ['ekonomi', 'ledarskap'], experience: 20, clothes: 2, dependability: 50 },
+  { id: 'itansvarig', level: 7, name: { nutid: 'IT-ansvarig', '1994': 'Dataansvarig' }, place: 'banken', wage: 305, degrees: ['teknik', 'ledarskap'], experience: 20, clothes: 2, dependability: 50 },
   { id: 'mellanchef', level: 8, name: { nutid: 'Mellanchef', '1994': 'Förvaltare' }, place: 'bostad', wage: 365, degrees: ['ledarskap', 'master'], experience: 30, clothes: 3, dependability: 60 },
+  { id: 'inkopschef', level: 8, name: { nutid: 'Inköpschef', '1994': 'Inköpschef' }, place: 'pryl', wage: 355, degrees: ['ledarskap', 'master'], experience: 30, clothes: 3, dependability: 60 },
+  { id: 'kontorschef', level: 8, name: { nutid: 'Kontorschef', '1994': 'Kontorschef' }, place: 'jobbtorget', wage: 350, degrees: ['ledarskap', 'master'], experience: 30, clothes: 3, dependability: 60 },
+  { id: 'varuhuschef', level: 8, name: { nutid: 'Varuhuschef', '1994': 'Varuhuschef' }, place: 'mobel', wage: 360, degrees: ['ledarskap', 'master'], experience: 30, clothes: 3, dependability: 60 },
   { id: 'direktor', level: 9, name: { nutid: 'Bankdirektör', '1994': 'Bankdirektör' }, place: 'banken', wage: 520, degrees: ['ledarskap', 'master'], experience: 40, clothes: 3, dependability: 80 },
 ]
 
@@ -197,3 +216,18 @@ export const HOME_ACTIVITIES: HomeActivity[] = [
   { id: 'boardgame', label: { '1994': 'Spela Monopol med grannarna', nutid: 'Spelkväll med grannarna' }, hours: 2, cost: 0, health: 0, relations: 6, says: { '1994': 'Monopol tog fyra timmar och en vänskap knakade lite. Ni skrattade ändå.', nutid: 'Spelkvällen blev lång. Ingen läste reglerna, alla hittade på egna.' } },
 ]
 export const HOME_PER_WEEK = 4
+
+/*
+ * What it's worth to work somewhere, besides the wage: staff discounts in the shops, a cheaper loan at the bank,
+ * free training through the job centre's wellness benefit, and housing-queue priority at Bostadsbolaget.
+ * `short` is shown on the job cards at Jobbtorget and in the sidebar.
+ */
+export type Perk = { short: string; discount?: number }
+export const EMPLOYER_PERKS: Partial<Record<PlaceId, Perk>> = {
+  kvickkop: { short: 'Personalrabatt 30 % på Kvickköp', discount: 0.3 },
+  pryl: { short: 'Personalrabatt 25 % på Prylpalatset', discount: 0.25 },
+  mobel: { short: 'Personalrabatt 25 % på möbler', discount: 0.25 },
+  banken: { short: 'Halva räntan på banklån' },
+  jobbtorget: { short: 'Gratis träning på Gymmet' },
+  bostad: { short: 'Dubbla köpoäng i bostadskön' },
+}

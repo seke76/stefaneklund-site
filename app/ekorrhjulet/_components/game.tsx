@@ -4,13 +4,13 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { playAiTurn } from '../_lib/ai'
 import { betterJobAvailable, clock, current, endTurn, genitive, keepPlaying, kr, moveTo, newGame, perform, progress, travelHours } from '../_lib/engine'
 import { addBest, clearGame, loadGame, loadPrefs, saveGame, savePrefs, type Prefs } from '../_lib/save'
-import { HOURS_PER_WEEK } from '../_lib/data'
+import { HOURS_PER_WEEK, OVERWORK_HOURS } from '../_lib/data'
 import { birgittaGreeting, birgittaTip } from '../_lib/tips'
 import { playSong, setTheme, sfx, stopMusic, type Sfx } from '../_lib/sound'
 import type { Action, GameState, PlaceId, PlayerSetup, Settings } from '../_lib/types'
 import Birgitta from './birgitta'
 import Board from './board'
-import { OverDialog, PlaceDialog, Sidebar, SummaryDialog, rentDueIn, type Tone } from './panels'
+import { DiplomaDialog, OverDialog, PlaceDialog, Sidebar, SummaryDialog, rentDueIn, type Tone } from './panels'
 import SettingsMenu from './settings-menu'
 import Start from './start'
 import { beacon } from '@/components/PageView'
@@ -26,6 +26,7 @@ export default function Game() {
   const [openPlace, setOpenPlace] = useState<PlaceId | null>(null)
   const [toasts, setToasts] = useState<{ id: number; text: string }[]>([])
   // What Birgitta says at the top of the open place dialog after an action there (e.g. "you got the job").
+  const [diploma, setDiploma] = useState<string | null>(null)
   const [said, setSaid] = useState<{ place: PlaceId; lines: string[]; tone: Tone; key: number } | null>(null)
   const [aiBusy, setAiBusy] = useState(false)
   const pending = useRef<GameState | null>(null)
@@ -173,12 +174,16 @@ export default function Game() {
     const after = current(next)
     setS(next)
     const hired = after.jobId !== before.jobId && !!after.jobId
-    const tone: Tone = hired ? 'good' : a.id.startsWith('apply') ? 'bad' : 'neutral'
+    const graduated = after.degrees.find((d) => !before.degrees.includes(d))
+    if (graduated) setDiploma(graduated)
+    const overworked = a.id.startsWith('work') && after.workedThisWeek > OVERWORK_HOURS
+    const tone: Tone = hired || graduated ? 'good' : a.id.startsWith('apply') || overworked ? 'bad' : 'neutral'
     // Inside a dialog the result is shown at its top; a toast at the bottom would be hidden behind it.
     const lines = after.hoursLeft < 0.5 && openPlace ? [...next.log, LAST] : next.log
     if (lines.length && openPlace) setSaid({ place: openPlace, lines, tone, key: Date.now() })
     else toast(next.log)
-    if (hired) play('job')
+    if (graduated) play('win')
+    else if (hired) play('job')
     else if (a.id.startsWith('work')) play('coin')
     else if (a.cost > 0 || a.id.startsWith('inst') || a.amount) play('buy')
     else play('click')
@@ -289,6 +294,7 @@ export default function Game() {
             }
           />
           {openPlace && <PlaceDialog s={s} place={openPlace} said={said?.place === openPlace ? said : null} onAction={act} onClose={() => setOpenPlace(null)} />}
+          {diploma && <DiplomaDialog s={s} p={p} courseId={diploma} onClose={() => setDiploma(null)} />}
           <div className="toasts" aria-live="polite">
             {toasts.map((t) => (
               <div key={t.id} className="toast">
