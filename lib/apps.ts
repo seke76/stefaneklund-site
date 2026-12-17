@@ -84,6 +84,17 @@ export const APPS = [
     ],
   },
   {
+    id: 'alchemy',
+    name: 'Alchemy',
+    path: '/alchemy',
+    metrics: [
+      { key: 'game_new', label: 'Nya experiment', beacon: 'al_new', chart: true },
+      { key: 'game_over', label: 'Avslutade experiment', beacon: 'al_over', chart: true },
+      { key: 'stone', label: 'Skapade De vises sten', beacon: 'al_stone', chart: true },
+      { key: 'view', label: 'Besök', beacon: 'al', chart: true },
+    ],
+  },
+  {
     id: 'screensaver',
     name: 'Screensaver',
     path: '/screensaver',

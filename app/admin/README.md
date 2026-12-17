@@ -17,7 +17,7 @@ En privat sida på [stefaneklund.se/admin](https://stefaneklund.se/admin) där d
   - stapeldiagram per dag
   - vilka val arrangörerna gör
   - aktivitet: svar, rundor, besök och mejl
-- **En sektion per app** för alla andra appar: Vem ljuger?, BDY Day, Ekorrhjulet, Screensaver och de som läggs till senare. Varje sektion visar appens egna mätvärden jämfört med perioden innan, hur många gånger appen delats från projektsidan, antal fel, och stapeldiagram per dag för de viktigaste värdena.
+- **En sektion per app** för alla andra appar: Vem ljuger?, BDY Day, Ekorrhjulet, Alchemy, Screensaver och de som läggs till senare. Varje sektion visar appens egna mätvärden jämfört med perioden innan, hur många gånger appen delats från projektsidan, antal fel, och stapeldiagram per dag för de viktigaste värdena.
 - **Hemsidan:** besök på startsidan, Projekt, CV och Kontakt.
 - **Senaste fel:** de 20 senaste felen, med tid, var de hände och felmeddelandet.
 

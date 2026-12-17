@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "node scripts/check-apps.mjs && next build",
     "start": "next start",
-    "check-apps": "node scripts/check-apps.mjs"
+    "check-apps": "node scripts/check-apps.mjs",
+    "test:alchemy": "node --test app/alchemy/_lib/*.test.ts",
+    "sim:alchemy": "node scripts/alchemy-sim.ts"
   },
   "dependencies": {
     "@upstash/redis": "^1.39.0",
