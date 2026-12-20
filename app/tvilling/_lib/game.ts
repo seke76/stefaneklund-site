@@ -77,6 +77,7 @@ function newPlayer(id: PlayerId): Player {
     out: false,
     x: 0,
     y: 0,
+    bank: 0,
     deathTimer: 0,
     invuln: 0,
     speed: 0,
@@ -438,7 +439,7 @@ export class Game {
     const other = this.players[1 - p.id]
     const prefer = other.alive && other.joined ? (other.y < PH / 2 ? PH * 0.68 : PH * 0.32) : p.id === 0 ? PH * 0.4 : PH * 0.6
     p.alive = true
-    p.x = 28
+    p.x = 30
     p.y = this.safeY(prefer)
     p.invuln = invuln ? 150 : 60
     p.deathTimer = 0
@@ -480,8 +481,9 @@ export class Game {
     }
     const ox = p.x
     const oy = p.y
-    p.x = Math.max(9, Math.min(W - 10, p.x + dx * v))
-    p.y = Math.max(6, Math.min(PH - 6, p.y + dy * v))
+    p.x = Math.max(14, Math.min(W - 14, p.x + dx * v))
+    p.y = Math.max(7, Math.min(PH - 7, p.y + dy * v))
+    p.bank = Math.sign(dy)
     if (p.x !== ox || p.y !== oy || p.trail.length === 0) {
       p.trail.unshift({ x: p.x, y: p.y })
       if (p.trail.length > 40) p.trail.pop()
@@ -496,11 +498,11 @@ export class Game {
 
     // The terrain is deadly even right after respawn
     const pts: [number, number][] = [
-      [p.x + 7, p.y],
-      [p.x - 5, p.y - 3],
-      [p.x - 5, p.y + 3],
-      [p.x + 1, p.y - 2],
-      [p.x + 1, p.y + 2],
+      [p.x + 10, p.y],
+      [p.x - 7, p.y - 3],
+      [p.x - 7, p.y + 3],
+      [p.x + 2, p.y - 2],
+      [p.x + 2, p.y + 2],
     ]
     if (pts.some(([x, y]) => this.solid(x, y))) this.killPlayer(p)
   }
@@ -529,11 +531,11 @@ export class Game {
       const mine = this.shots.filter((x) => x.owner === p.id && x.src === s.src && !x.dead)
       if (p.laser) {
         if (!mine.some((x) => x.kind === 'laser' && x.x - x.w < s.x + 40)) {
-          this.addShot({ kind: 'laser', owner: p.id, src: s.src, x: s.x + 8, y: s.y, vx: 7, w: 6, h: 2 })
+          this.addShot({ kind: 'laser', owner: p.id, src: s.src, x: s.x + (s.src ? 6 : 14), y: s.y, vx: 7, w: 6, h: 2 })
           fired = true
         }
       } else if (mine.filter((x) => x.kind === 'shot').length < 2) {
-        this.addShot({ kind: 'shot', owner: p.id, src: s.src, x: s.x + 9, y: s.y, vx: 6, w: 6, h: 2 })
+        this.addShot({ kind: 'shot', owner: p.id, src: s.src, x: s.x + (s.src ? 6 : 14), y: s.y, vx: 6, w: 6, h: 2 })
         fired = true
       }
       if (p.snett && mine.filter((x) => x.kind === 'snett').length < 1) {

@@ -110,16 +110,14 @@ const RAMPS = {
 
 export const PLAYER_COLORS = [
   {
-    body: ['#10285c', '#2a5cb0', '#64a0ea', '#c6e2ff'] as Ramp,
-    glass: RAMPS.gold,
+    hull: { '1': '#0c1e4a', '2': '#1a3c84', '3': '#2c60b4', '4': '#68a4ec', '5': '#cce6ff', c: '#8e560c', C: '#e0a42a', L: '#fff2b0', R: '#f0a830' },
     a: '#4a8ae0',
     b: '#1c3a7a',
     glow: '#8cc8ff',
     text: '#7cb6f0',
   },
   {
-    body: ['#4a140c', '#a63c22', '#e8804e', '#ffd0b4'] as Ramp,
-    glass: RAMPS.glow,
+    hull: { '1': '#3a0e08', '2': '#78260f', '3': '#ac4024', '4': '#ec8650', '5': '#ffd6bc', c: '#0a4a46', C: '#22b29c', L: '#d0fff2', R: '#3ad0bc' },
     a: '#e06a3a',
     b: '#6a2414',
     glow: '#ffae80',
@@ -215,20 +213,33 @@ export function blit(ctx: CanvasRenderingContext2D, s: Sprite, x: number, y: num
 
 // ---------------------------------------------------------------- masks
 
+// The player ship, nose to the right, hand-shaded with the light from the top left.
+// 1–5 = hull from darkest to highlight, c/C/L = canopy, g/m/l = gun metal,
+// R = team stripe, E/e = engine glow, W = white.
 const SHIP = [
-  '..bb..................',
-  '...bb.................',
-  '....bbb...............',
-  'ee...bbbbb............',
-  'eeeebbbbbbbbcc........',
-  'eEeebbbbbbbbccgbbbb...',
-  'eEeebbbbbbbbbbbbbbbbbW',
-  'eeeebbbbbbbbbbbbbb....',
-  'ee...bbbbb............',
-  '....bbb...............',
-  '...bb.................',
-  '..bb..................',
+  '...25.........................',
+  '....245.......................',
+  '.....2345.....................',
+  '......23345...................',
+  '.......2333345.LLCC...........',
+  '.lllll...44444LWCCCc4.........',
+  'Eemlmlm33344555CCCccc44445....',
+  'ggmgmmg333333333333334444455WW',
+  'Eemgmmg22RRRRRRRRRRRR22222....',
+  '.gmggg..111111111111..........',
+  '.......1222223................',
+  '......12223...................',
+  '.....1223.....................',
+  '....123.......................',
+  '...13.........................',
 ]
+
+/** Banking: the wing on the side the ship rolls towards is seen edge-on and gets shorter. */
+function bank(rows: string[], dir: -1 | 0 | 1) {
+  if (dir === 0) return rows
+  const blank = '.'.repeat(rows[0].length)
+  return rows.map((r, y) => ((dir < 0 ? y <= 1 : y >= rows.length - 2) ? blank : r))
+}
 
 const KASTARE = [
   '...........ss.',
@@ -566,7 +577,12 @@ export function makeSprites() {
   const red = { s: RAMPS.red, g: RAMPS.gun }
   const eye = { X: RAMPS.eye[1], E: '#ff8a3a', D: OUTLINE }
   const eyeRed = { X: '#ffe066', E: '#ff8a3a', D: OUTLINE }
-  const ships = PLAYER_COLORS.map((p) => shaded(SHIP, { b: p.body, c: p.glass, e: RAMPS.gun, g: p.glass }, { E: '#ff9a3a', W: '#ffffff' }))
+  // Three frames per player: level, banking up, banking down
+  const ships = PLAYER_COLORS.map((p) =>
+    ([0, -1, 1] as const).map((dir) =>
+      shaded(bank(SHIP, dir), {}, { ...p.hull, g: '#262c44', m: '#4a5272', l: '#8890ae', E: '#ff9a3a', e: '#ffe0a0', W: '#ffffff' }),
+    ),
+  )
   const fanFrames = (m: Record<string, Ramp>, f: Record<string, string>) =>
     [0, 1, 2, 3].map((i) => shaded(fanMask((i * Math.PI) / 8), m, f))
   const walker = (m: Record<string, Ramp>, f: Record<string, string>, flipY: boolean) =>

@@ -430,30 +430,33 @@ function drawPlayer(ctx: CanvasRenderingContext2D, g: Game, spr: Sprites, p: Pla
   const pc = PLAYER_COLORS[p.id]
   for (const c of g.clonePositions(p)) blit(ctx, spr.orbs[p.id][Math.floor(g.frame / 5) % 2], c.x, c.y)
   if (g.state === 'play' && p.invuln > 0 && Math.floor(p.invuln / 3) % 2 === 0) return
-  drawFlame(ctx, g.frame, p.x - 12, p.y + 1)
-  blit(ctx, spr.ships[p.id], p.x, p.y)
+  drawFlame(ctx, g.frame, p.x - 15, p.y)
+  blit(ctx, spr.ships[p.id][p.bank === 0 ? 0 : p.bank < 0 ? 1 : 2], p.x, p.y)
   if (p.shield > 0) {
     // A ring of pixels that shrinks as the shield wears down
-    const r = 11 + p.shield * 0.6
-    const n = 22
+    const r = 15 + p.shield * 0.5
+    const n = 28
     for (let i = 0; i < n; i++) {
       const a = (i / n) * Math.PI * 2 + g.frame * 0.06
       ctx.fillStyle = (i + Math.floor(g.frame / 3)) % 4 === 0 ? '#ffffff' : pc.glow
-      ctx.fillRect(Math.round(p.x + 1 + Math.cos(a) * r), Math.round(p.y + Math.sin(a) * r * 0.65), 1, 1)
+      ctx.fillRect(Math.round(p.x + 1 + Math.cos(a) * r), Math.round(p.y + Math.sin(a) * r * 0.6), 1, 1)
     }
   }
 }
 
+/** Two short flickering exhaust flames, one per engine nozzle. */
 function drawFlame(ctx: CanvasRenderingContext2D, frame: number, x: number, y: number) {
-  const len = 3 + ((frame >> 1) % 3)
   x = Math.round(x)
   y = Math.round(y)
-  ctx.fillStyle = '#a8301a'
-  ctx.fillRect(x - len - 1, y, len, 1)
-  ctx.fillStyle = '#f07020'
-  ctx.fillRect(x - len + 1, y - 1, len - 1, 3)
-  ctx.fillStyle = '#fff0b0'
-  ctx.fillRect(x - 1, y, 2, 1)
+  for (const [dy, ph] of [[-1, 0], [1, 2]]) {
+    const len = 3 + (((frame >> 1) + ph) % 3)
+    ctx.fillStyle = '#a8301a'
+    ctx.fillRect(x - len - 2, y + dy, 2, 1)
+    ctx.fillStyle = '#f07020'
+    ctx.fillRect(x - len, y + dy, len - 1, 1)
+    ctx.fillStyle = '#fff0b0'
+    ctx.fillRect(x - 1, y + dy, 2, 1)
+  }
 }
 
 function drawBullets(ctx: CanvasRenderingContext2D, g: Game) {
@@ -622,8 +625,8 @@ function drawTitle(ctx: CanvasRenderingContext2D, g: Game, spr: Sprites, touchOn
     const a = t * 0.03 + id * Math.PI
     const x = W / 2 + Math.cos(a) * 32
     const y = 99 + Math.sin(a) * 6
-    drawFlame(ctx, t, x - 12, y + 1)
-    blit(ctx, spr.ships[id], x, y)
+    drawFlame(ctx, t, x - 15, y)
+    blit(ctx, spr.ships[id][Math.cos(a) > 0.3 ? 2 : Math.cos(a) < -0.3 ? 1 : 0], x, y)
   }
 
   const slots = [

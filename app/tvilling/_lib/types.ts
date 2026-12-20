@@ -40,6 +40,8 @@ export type Player = {
   out: boolean
   x: number
   y: number
+  /** -1 banking up, 0 level, 1 banking down (which ship frame to draw). */
+  bank: number
   /** Frames left until respawn while dead. */
   deathTimer: number
   /** Frames left of blinking invulnerability after a respawn. */
