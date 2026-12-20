@@ -93,6 +93,17 @@ export const APPS = [
       { key: 'run_1h', label: 'Gick minst 1 timme', beacon: 'ss_1h' },
     ],
   },
+  {
+    id: 'tvilling',
+    name: 'Tvillingstjärnan',
+    path: '/tvilling',
+    metrics: [
+      { key: 'game_start', label: 'Startade spel', beacon: 'tv_start', chart: true },
+      { key: 'game_2p', label: 'Spel med två spelare', beacon: 'tv_2p', chart: true },
+      { key: 'boss', label: 'Besegrade bossar', beacon: 'tv_boss', chart: true },
+      { key: 'view', label: 'Besök', beacon: 'tv', chart: true },
+    ],
+  },
 ] as const satisfies readonly AppDef[]
 
 export type AppId = (typeof APPS)[number]['id']

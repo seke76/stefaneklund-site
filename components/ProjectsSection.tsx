@@ -47,6 +47,13 @@ const projects: Project[] = [
   },
   {
     num: '06',
+    name: 'TVILLINGSTJÄRNAN',
+    desc: 'Ett rymdskjutarspel i 8-bitarsstil där två spelare flyger samtidigt vid samma dator. Samla kapslar, välj vapen på mätaren och ta er tillsammans genom isbergen till Frostvalen. Egen chiptune-musik.',
+    href: '/tvilling',
+    status: 'live',
+  },
+  {
+    num: '07',
     name: 'STOA',
     desc: 'Stoicism som man tränar. Dagens tanke, en övning om dagen och en kort kvällsgenomgång, plus hjälp när något händer just nu. Inget konto, allt sparas i telefonen.',
     status: 'wip',
