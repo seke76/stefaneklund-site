@@ -22,33 +22,35 @@ type Song = {
   leadWave: Wave
 }
 
+// Dark, minor-key themes. Title: D minor, slow. Stage: E minor with a Phrygian F. Boss: A minor,
+// diminished and chromatic.
 const SONGS: Record<SongId, Song> = {
   title: {
-    bpm: 108,
-    leadWave: 'sq25',
-    lead: 'B4 - E5 - G5 - F#5 E5 | G5 - - - E5 - - . | D5 - G5 - B5 - A5 G5 | F#5 - - - - - . . | B4 - E5 - G5 - B5 A5 | C6 - - - B5 - G5 . | A5 - G5 - F#5 - D5 - | E5 - - - - - . .',
-    harm: 'E4 G4 B4 G4 E4 G4 B4 G4 | C4 E4 G4 E4 C4 E4 G4 E4 | G3 B3 D4 B3 G3 B3 D4 B3 | D4 F#4 A4 F#4 D4 F#4 A4 F#4 | E4 G4 B4 G4 E4 G4 B4 G4 | C4 E4 G4 E4 C4 E4 G4 E4 | D4 F#4 A4 F#4 D4 F#4 A4 F#4 | E4 G4 B4 G4 E4 G4 B4 G4',
-    bass: 'E2 - - - B1 - - - | C2 - - - G1 - - - | G1 - - - D2 - - - | D2 - - - F#2 - - - | E2 - - - B1 - - - | C2 - - - G1 - - - | D2 - - - A1 - - - | E2 - - - - - - -',
-    drums: 'k.......s.......',
+    bpm: 84,
+    leadWave: 'sq50',
+    lead: 'D5 - - - F5 - E5 D5 | D5 - - - C5 - Bb4 - | G4 - - - Bb4 - A4 G4 | E5 - - - C#5 - - . | D5 - - - A5 - G5 F5 | F5 - - - E5 - D5 - | D5 - Bb4 - G4 - Bb4 - | A4 - - - - - - .',
+    harm: 'D3 F3 A3 F3 D3 F3 A3 F3 | Bb2 D3 F3 D3 Bb2 D3 F3 D3 | G2 Bb2 D3 Bb2 G2 Bb2 D3 Bb2 | A2 C#3 E3 C#3 A2 C#3 E3 C#3 | D3 F3 A3 F3 D3 F3 A3 F3 | Bb2 D3 F3 D3 Bb2 D3 F3 D3 | G2 Bb2 D3 Bb2 G2 Bb2 D3 Bb2 | A2 C#3 E3 C#3 A2 C#3 E3 C#3',
+    bass: 'D2 - - - - - - - | Bb1 - - - - - - - | G1 - - - - - - - | A1 - - - - - - - | D2 - - - - - - - | Bb1 - - - - - - - | G1 - - - - - - - | A1 - - - - - - -',
+    drums: 'k.......h...h...',
   },
   stage: {
-    bpm: 150,
+    bpm: 138,
     leadWave: 'sq50',
     lead:
-      'E5 . G5 B5 - A5 G5 F#5 | E5 - - D5 E5 G5 - . | F#5 . A5 D6 - C6 B5 A5 | B5 - - - A5 - G5 - | E5 . G5 B5 - A5 G5 B5 | C6 - B5 - A5 - G5 - | A5 - G5 - F#5 - E5 - | D#5 - F#5 - B5 - - .',
+      'E5 - - B4 E5 F5 G5 - | F5 - E5 - C5 - A4 - | B4 - - E5 - G5 F5 E5 | F#5 - - - D5 - - . | E5 - - B4 E5 F5 G5 B5 | C6 - B5 - A5 - F5 - | G5 - F5 - E5 - C5 - | D#5 - - - B4 - - .',
     harm:
-      'E4 G4 B4 G4 E4 G4 B4 G4 | C4 E4 G4 E4 C4 E4 G4 E4 | D4 F#4 A4 F#4 D4 F#4 A4 F#4 | B3 D4 F#4 D4 B3 D4 F#4 D4 | E4 G4 B4 G4 E4 G4 B4 G4 | C4 E4 G4 E4 C4 E4 G4 E4 | A3 C4 E4 C4 A3 C4 E4 C4 | B3 D#4 F#4 D#4 B3 D#4 F#4 D#4',
+      'E3 G3 B3 G3 E3 G3 B3 G3 | F3 A3 C4 A3 F3 A3 C4 A3 | E3 G3 B3 G3 E3 G3 B3 G3 | D3 F#3 A3 F#3 D3 F#3 A3 F#3 | E3 G3 B3 G3 E3 G3 B3 G3 | F3 A3 C4 A3 F3 A3 C4 A3 | C3 E3 G3 E3 C3 E3 G3 E3 | B2 D#3 F#3 D#3 B2 D#3 F#3 D#3',
     bass:
-      'E2 E3 E2 E3 E2 E3 E2 E3 | C2 C3 C2 C3 C2 C3 C2 C3 | D2 D3 D2 D3 D2 D3 D2 D3 | B1 B2 B1 B2 B1 B2 B1 B2 | E2 E3 E2 E3 E2 E3 E2 E3 | C2 C3 C2 C3 C2 C3 C2 C3 | A1 A2 A1 A2 A1 A2 A1 A2 | B1 B2 B1 B2 B1 B2 B1 B2',
-    drums: 'k.h.s.h.k.hks.h.',
+      'E2 E2 E3 E2 E2 E3 E2 E3 | F2 F2 F3 F2 F2 F3 F2 F3 | E2 E2 E3 E2 E2 E3 E2 E3 | D2 D2 D3 D2 D2 D3 D2 D3 | E2 E2 E3 E2 E2 E3 E2 E3 | F2 F2 F3 F2 F2 F3 F2 F3 | C2 C2 C3 C2 C2 C3 C2 C3 | B1 B1 B2 B1 B1 B2 B1 B2',
+    drums: 'k...s..hk.k.s.h.',
   },
   boss: {
-    bpm: 168,
+    bpm: 156,
     leadWave: 'sq25',
-    lead: 'A4 . A4 C5 . A4 D#5 D5 | C5 . A4 . G4 G#4 A4 . | A4 . A4 C5 . A4 F5 E5 | D#5 - D5 - C5 - B4 -',
-    harm: 'A3 C4 E4 A4 A3 C4 E4 A4 | A3 C4 E4 A4 A3 C4 E4 A4 | F3 A3 C4 F4 F3 A3 C4 F4 | E3 G#3 B3 E4 E3 G#3 B3 E4',
-    bass: 'A1 A1 A2 A1 A1 A2 A1 A2 | A1 A1 A2 A1 A1 A2 A1 A2 | F1 F1 F2 F1 F1 F2 F1 F2 | E1 E1 E2 E1 E1 E2 E1 E2',
-    drums: 'k.k.s.k.k.k.s.kk',
+    lead: 'A4 . C5 A4 Eb5 . D5 C5 | Bb4 . A4 . G#4 . A4 . | A4 . C5 A4 F5 . E5 Eb5 | D5 - C#5 - D5 - Eb5 -',
+    harm: 'A3 C4 Eb4 F#4 A3 C4 Eb4 F#4 | G#3 B3 D4 F4 G#3 B3 D4 F4 | F3 A3 C4 Eb4 F3 A3 C4 Eb4 | E3 G#3 B3 D4 E3 G#3 B3 D4',
+    bass: 'A2 A2 A3 A2 Bb2 A2 A3 A2 | E2 E2 E3 E2 F2 E2 E3 E2 | F2 F2 F3 F2 F#2 F2 F3 F2 | E2 E2 E3 E2 E2 E3 E2 E3',
+    drums: 'k.k.s.k.kkk.s.kk',
   },
 }
 
@@ -82,6 +84,8 @@ class Sound {
   private master: GainNode | null = null
   private sfxBus: GainNode | null = null
   private musicBus: GainNode | null = null
+  private leadBus: GainNode | null = null
+  private echo: DelayNode | null = null
   private noiseBuf: AudioBuffer | null = null
   private waves = new Map<Wave, PeriodicWave>()
   muted = false
@@ -108,9 +112,26 @@ class Sound {
       this.sfxBus = c.createGain()
       this.sfxBus.gain.value = 0.55
       this.sfxBus.connect(this.master)
+      // Music goes through a soft low-pass for a darker tone; the lead also gets a quiet echo.
+      const tone = c.createBiquadFilter()
+      tone.type = 'lowpass'
+      tone.frequency.value = 2400
+      tone.Q.value = 0.6
+      tone.connect(this.master)
       this.musicBus = c.createGain()
-      this.musicBus.gain.value = 0.3
-      this.musicBus.connect(this.master)
+      this.musicBus.gain.value = 0.32
+      this.musicBus.connect(tone)
+      this.leadBus = c.createGain()
+      this.leadBus.connect(this.musicBus)
+      this.echo = c.createDelay(1)
+      this.echo.delayTime.value = 0.3
+      const feedback = c.createGain()
+      feedback.gain.value = 0.32
+      const wet = c.createGain()
+      wet.gain.value = 0.28
+      this.leadBus.connect(this.echo)
+      this.echo.connect(feedback).connect(this.echo)
+      this.echo.connect(wet).connect(this.musicBus)
       const len = c.sampleRate
       this.noiseBuf = c.createBuffer(1, len, c.sampleRate)
       const d = this.noiseBuf.getChannelData(0)
@@ -147,7 +168,7 @@ class Sound {
     return pw
   }
 
-  private tone(m: number, at: number, dur: number, w: Wave, vol: number, out: AudioNode, slideTo?: number) {
+  private tone(m: number, at: number, dur: number, w: Wave, vol: number, out: AudioNode, slideTo?: number, vibrato = 0) {
     const c = this.ctx!
     const o = c.createOscillator()
     const g = c.createGain()
@@ -156,6 +177,17 @@ class Sound {
     else o.type = 'triangle'
     o.frequency.setValueAtTime(hz(m), at)
     if (slideTo !== undefined) o.frequency.exponentialRampToValueAtTime(hz(slideTo), at + dur)
+    if (vibrato && dur > 0.3) {
+      // Slow, late vibrato on held notes
+      const lfo = c.createOscillator()
+      const depth = c.createGain()
+      lfo.frequency.value = 5
+      depth.gain.setValueAtTime(0, at)
+      depth.gain.linearRampToValueAtTime(vibrato, at + Math.min(0.4, dur * 0.6))
+      lfo.connect(depth).connect(o.detune)
+      lfo.start(at)
+      lfo.stop(at + dur + 0.05)
+    }
     g.gain.setValueAtTime(0.0001, at)
     g.gain.exponentialRampToValueAtTime(vol, at + 0.006)
     g.gain.setValueAtTime(vol, at + dur * 0.6)
@@ -273,6 +305,7 @@ class Sound {
   private startScheduler() {
     if (!this.ctx) return
     this.nextTime = this.ctx.currentTime + 0.08
+    if (this.echo && this.parsed) this.echo.delayTime.value = (60 / this.parsed.bpm / 4) * 3 // a dotted 8th
     this.timer = window.setInterval(() => this.schedule(), 25)
   }
 
@@ -293,13 +326,13 @@ class Sound {
       const i16 = this.step % len
       if (i16 % 2 === 0) {
         const i8 = i16 / 2
-        const play = (tr: Track, w: Wave, vol: number) => {
+        const play = (tr: Track, w: Wave, vol: number, out: AudioNode, vib = 0) => {
           const m = tr.notes[i8 % tr.notes.length]
-          if (m !== null) this.tone(m, at, tr.lens[i8 % tr.notes.length] * s16 * 2 * 0.92, w, vol, this.musicBus!)
+          if (m !== null) this.tone(m, at, tr.lens[i8 % tr.notes.length] * s16 * 2 * 0.92, w, vol, out, undefined, vib)
         }
-        play(p.lead, p.leadWave, 0.16)
-        play(p.harm, 'sq12', 0.05)
-        play(p.bass, 'tri', 0.36)
+        play(p.lead, p.leadWave, 0.14, this.leadBus!, 18)
+        play(p.harm, 'sq12', 0.045, this.musicBus)
+        play(p.bass, 'tri', 0.42, this.musicBus)
       }
       const d = p.drums[i16 % p.drums.length]
       if (d === 'k') {

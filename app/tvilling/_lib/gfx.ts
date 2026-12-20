@@ -61,6 +61,7 @@ export function drawText(
   scale = 1,
   align: 'left' | 'center' | 'right' = 'left',
   shadow?: string,
+  outline?: string,
 ) {
   const str = s.toUpperCase()
   if (align === 'center') x -= Math.floor(textWidth(str, scale) / 2)
@@ -83,12 +84,57 @@ export function drawText(
     }
   }
   if (shadow) pass(Math.max(1, scale >> 1), Math.max(1, scale >> 1), shadow)
+  if (outline) for (const [ox, oy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) pass(ox, oy, outline)
   pass(0, 0, color)
 }
 
 // ---------------------------------------------------------------- sprites
 
 export type Sprite = { img: HTMLCanvasElement; white: HTMLCanvasElement; w: number; h: number }
+
+/** Dark, cold palette. Ramps go dark → mid → light → highlight. */
+type Ramp = readonly [string, string, string, string]
+
+const OUTLINE = '#06070e'
+
+const RAMPS = {
+  steel: ['#1a1e32', '#343c5c', '#5e6a8e', '#a2aecc'],
+  red: ['#36080f', '#7e1622', '#c83440', '#ff9a96'],
+  gun: ['#15182a', '#2a3048', '#4a5272', '#8890ae'],
+  ice: ['#0c2450', '#22528f', '#5a96d2', '#d4ecff'],
+  gold: ['#3e2206', '#8e560c', '#d89a26', '#fff0a8'],
+  orange: ['#4a1804', '#a8420c', '#f08a24', '#ffe6a6'],
+  eye: ['#6a0618', '#e0203e', '#ff6a7c', '#ffffff'],
+  glow: ['#0a4a46', '#1aa28e', '#6ae8cc', '#e6fff6'],
+} satisfies Record<string, Ramp>
+
+export const PLAYER_COLORS = [
+  {
+    body: ['#10285c', '#2a5cb0', '#64a0ea', '#c6e2ff'] as Ramp,
+    glass: RAMPS.gold,
+    a: '#4a8ae0',
+    b: '#1c3a7a',
+    glow: '#8cc8ff',
+    text: '#7cb6f0',
+  },
+  {
+    body: ['#4a140c', '#a63c22', '#e8804e', '#ffd0b4'] as Ramp,
+    glass: RAMPS.glow,
+    a: '#e06a3a',
+    b: '#6a2414',
+    glow: '#ffae80',
+    text: '#f09068',
+  },
+] as const
+
+const BAYER = [
+  [0, 8, 2, 10],
+  [12, 4, 14, 6],
+  [3, 11, 1, 9],
+  [15, 7, 13, 5],
+]
+/** Ordered-dither threshold in 0..1 for a pixel. */
+export const bayer = (x: number, y: number) => (BAYER[y & 3][x & 3] + 0.5) / 16
 
 function canvas(w: number, h: number) {
   const c = document.createElement('canvas')
@@ -111,26 +157,55 @@ function fromCanvas(img: HTMLCanvasElement): Sprite {
   return { img, white: silhouette(img), w: img.width, h: img.height }
 }
 
-/** Builds a sprite from rows of characters; '.' is transparent, other characters look up `pal`. */
-export function sprite(rows: string[], pal: Record<string, string>, opts: { flipY?: boolean; flipX?: boolean } = {}): Sprite {
-  const h = rows.length
-  const w = Math.max(...rows.map((r) => r.length))
-  const c = canvas(w, h)
-  const x = c.getContext('2d')!
-  rows.forEach((row, ry) => {
-    ;[...row].forEach((ch, rx) => {
-      if (ch === '.' || !pal[ch]) return
-      x.fillStyle = pal[ch]
-      x.fillRect(opts.flipX ? w - 1 - rx : rx, opts.flipY ? h - 1 - ry : ry, 1, 1)
-    })
-  })
+/**
+ * Builds a sprite from a mask of characters. A lowercase letter is a material from `mats`
+ * and is shaded automatically with the light from the top left: lit where nothing of the same
+ * material is above, dark where nothing is below. Uppercase letters are flat colours from
+ * `flats`. A 1-pixel dark outline is added around the whole shape.
+ */
+function shaded(
+  rows: string[],
+  mats: Record<string, Ramp>,
+  flats: Record<string, string> = {},
+  opts: { flipY?: boolean; flipX?: boolean; outline?: boolean } = {},
+): Sprite {
+  let grid = rows.map((r) => [...r])
+  if (opts.flipY) grid = grid.reverse()
+  if (opts.flipX) grid = grid.map((r) => r.reverse())
+  const h = grid.length
+  const w = Math.max(...grid.map((r) => r.length))
+  const at = (x: number, y: number) => (y < 0 || y >= h || x < 0 || x >= w ? '.' : (grid[y][x] ?? '.'))
+  const o = opts.outline === false ? 0 : 1
+  const c = canvas(w + o * 2, h + o * 2)
+  const ctx = c.getContext('2d')!
+  const filled = (x: number, y: number) => at(x, y) !== '.'
+  if (o) {
+    ctx.fillStyle = OUTLINE
+    for (let y = -1; y <= h; y++)
+      for (let x = -1; x <= w; x++)
+        if (!filled(x, y) && (filled(x - 1, y) || filled(x + 1, y) || filled(x, y - 1) || filled(x, y + 1))) ctx.fillRect(x + o, y + o, 1, 1)
+  }
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const ch = at(x, y)
+      if (ch === '.') continue
+      let col = flats[ch]
+      if (!col && mats[ch]) {
+        const same = (dx: number, dy: number) => at(x + dx, y + dy) === ch
+        const up = same(0, -1)
+        const left = same(-1, 0)
+        let i = 1
+        if (!up) i = !left ? 3 : 2
+        else if (!left) i = 2
+        if (!same(0, 1)) i = 0
+        else if (!same(1, 0) && i === 1) i = 0
+        col = mats[ch][i]
+      }
+      if (!col) continue
+      ctx.fillStyle = col
+      ctx.fillRect(x + o, y + o, 1, 1)
+    }
   return fromCanvas(c)
-}
-
-/** Rotates a square grid a quarter turn clockwise. */
-function rot(rows: string[]) {
-  const n = rows.length
-  return rows.map((_, y) => rows.map((_, x) => rows[n - 1 - x][y] ?? '.').join(''))
 }
 
 /** Draws a sprite centred on (x, y). */
@@ -138,112 +213,162 @@ export function blit(ctx: CanvasRenderingContext2D, s: Sprite, x: number, y: num
   ctx.drawImage(white ? s.white : s.img, Math.round(x - s.w / 2), Math.round(y - s.h / 2))
 }
 
-// ---------------------------------------------------------------- palettes
-
-export const PLAYER_COLORS = [
-  { a: '#5ab0ff', b: '#1d4fa8', c: '#ffe060', w: '#ffffff', glow: '#9fe8ff', text: '#7cc4ff', name: 'BLÅ' },
-  { a: '#ff8a4a', b: '#a8321d', c: '#80ffe0', w: '#ffffff', glow: '#ffc080', text: '#ff9a6a', name: 'RÖD' },
-] as const
-
-const STEEL = { a: '#c8d4ec', b: '#5a6a96', c: '#ff4a6a', d: '#2a3258' }
-const RED = { a: '#ff8070', b: '#b02428', c: '#ffff80', d: '#601018' }
-const ICE = { a: '#f0fbff', b: '#9fdcff', c: '#4a9ae0', d: '#1d4c96' }
-const GOLD = { a: '#fff6c0', b: '#ffd040', c: '#e08a10', d: '#804008' }
-
-// ---------------------------------------------------------------- the sprite set
+// ---------------------------------------------------------------- masks
 
 const SHIP = [
-  '...bb...........',
-  '...bab..........',
-  '....bab.........',
-  '.bbbaaabbb......',
-  'baaaaaaccaab....',
-  'bwwwaaaaaaaaaww.',
-  '.bbbaaaaabbbbb..',
-  '....bab.........',
-  '...bab..........',
-  '...bb...........',
-]
-
-const FAN = [
-  '...aa.....',
-  '...aab....',
-  '....ab....',
-  '.a..bb..aa',
-  'aabbccbbba',
-  'abbbccbbaa',
-  'aa..bb..a.',
-  '....ba....',
-  '....baa...',
-  '.....aa...',
+  '..bb..................',
+  '...bb.................',
+  '....bbb...............',
+  'ee...bbbbb............',
+  'eeeebbbbbbbbcc........',
+  'eEeebbbbbbbbccgbbbb...',
+  'eEeebbbbbbbbbbbbbbbbbW',
+  'eeeebbbbbbbbbbbbbb....',
+  'ee...bbbbb............',
+  '....bbb...............',
+  '...bb.................',
+  '..bb..................',
 ]
 
 const KASTARE = [
-  '........aa..',
-  '.....aaabb..',
-  '..aaabbbbbbb',
-  'aaccbbbbbbdd',
-  'aaccbbbbbbdd',
-  '..aaabbbbbbb',
-  '.....aaabb..',
-  '........aa..',
+  '...........ss.',
+  '........sssss.',
+  '.....sssssssg.',
+  '..sssssssggggg',
+  'XXsssssssgggEg',
+  '..sssssssggggg',
+  '.....sssssssg.',
+  '........sssss.',
+  '...........ss.',
 ]
 
-const WALKER_BODY = ['....aaaa....', '..aabbbbaa..', '.abbccbbbba.', '.abbccbbbba.', 'aabbbbbbbbaa']
+const WALKER_BODY = ['....ssss....', '..ssssssss..', '.ssXXsssssss', '.sXXXssssss.', 'ssssssssssss', 'gggggggggggg']
 const WALKER_LEGS = [
-  ['..bb....bb..', '.bb......bb.', '.b........b.'],
-  ['..bb....bb..', '...bb..bb...', '...b....b...'],
+  ['..gg....gg..', '.gg......gg.', '.g........g.'],
+  ['..gg....gg..', '...gg..gg...', '...g....g...'],
 ]
 
-const TURRET = ['...aaaaaa...', '..abbbbbba..', '.abbccccbba.', 'abbbbbbbbbba', 'dddddddddddd']
+const TURRET = ['...ssssss...', '..ssssssss..', '.ssXXXXXXss.', 'ssssssssssss', 'gggggggggggg']
 
 const HATCH = [
-  '...aaaaaaaaaa...',
-  '..abbbbbbbbbba..',
-  '.abddddddddddba.',
-  '.abdccccccccdba.',
-  'abbbbbbbbbbbbbba',
-  'dddddddddddddddd',
+  '...ssssssssss...',
+  '..ssssssssssss..',
+  '.ssDDDDDDDDDDss.',
+  '.ssDXXXXXXXXDss.',
+  'ssssssssssssssss',
+  'gggggggggggggggg',
 ]
 
-const DRONE = ['..aa..', '.abba.', 'abccba', 'abccba', '.abba.', '..aa..']
+const DRONE = ['..sss..', '.sssss.', 'sssXsss', 'ssXXXss', 'sssXsss', '.sssss.', '..sss..']
 
-const SHARD = ['..aabbb.', 'aaaabbbb', '..aabbb.']
+const SHARD = ['....iii..', 'iiiiiiiii', '..iiiiii.']
 
-const CHUNK = ['.aab..', 'aabbb.', 'abbbbc', 'bbbbcc', '.bbcc.', '..cc..']
+const CAPSULE = ['.oooooooo.', 'oooooooooo', 'oooKKKKooo', 'oooKKKKooo', 'oooooooooo', '.oooooooo.']
 
-const CAPSULE = ['.aaaaaa.', 'abbaaaac', 'abaaaaac', 'aaaaaaac', '.cccccc.']
+// ---------------------------------------------------------------- procedural shapes
 
-const ORB = ['..aaaa..', '.abbbba.', 'abccccba', 'abccccba', '.abbbba.', '..aaaa..']
+/** A spinning four-bladed fan; `rot` turns it (one blade repeats every quarter turn). */
+function fanMask(rot: number) {
+  const n = 13
+  const r0 = (n - 1) / 2
+  const rows: string[] = []
+  for (let y = 0; y < n; y++) {
+    let row = ''
+    for (let x = 0; x < n; x++) {
+      const dx = x - r0
+      const dy = y - r0
+      const r = Math.hypot(dx, dy)
+      const a = Math.atan2(dy, dx)
+      const blade = (((a - r * 0.32 + rot) % (Math.PI / 2)) + Math.PI / 2) % (Math.PI / 2)
+      if (r < 1.8) row += 'X'
+      else if (r < 3.1) row += 's'
+      else if (r < 6.4 && blade < 0.62) row += 's'
+      else row += '.'
+    }
+    rows.push(row)
+  }
+  return rows
+}
 
-function crystal(pal: Record<string, string>, size = 14): Sprite {
-  const c = canvas(size, size)
+function ballMask(n: number, ch: string) {
+  const r0 = (n - 1) / 2
+  return Array.from({ length: n }, (_, y) =>
+    Array.from({ length: n }, (_, x) => (Math.hypot(x - r0, y - r0) <= r0 + 0.3 ? ch : '.')).join(''),
+  )
+}
+
+function crystal(ramp: Ramp, size = 15): Sprite {
+  const c = canvas(size + 2, size + 2)
   const x = c.getContext('2d')!
   const r = size / 2
-  for (let py = 0; py < size; py++)
-    for (let px = 0; px < size; px++) {
-      const dx = px + 0.5 - r
-      const dy = py + 0.5 - r
-      const d = Math.abs(dx) * 1.15 + Math.abs(dy)
-      if (d > r) continue
-      let col = dx < 0 ? (dy < 0 ? pal.a : pal.c) : dy < 0 ? pal.b : pal.d
-      if (d > r - 1.2) col = pal.d
-      if (Math.abs(dx) < 0.6 && dy < 0) col = pal.a
-      x.fillStyle = col
-      x.fillRect(px, py, 1, 1)
+  const inside = (px: number, py: number) => Math.abs(px + 0.5 - r) * 1.15 + Math.abs(py + 0.5 - r) <= r
+  for (let py = -1; py <= size; py++)
+    for (let px = -1; px <= size; px++) {
+      if (inside(px, py)) {
+        const dx = px + 0.5 - r
+        const dy = py + 0.5 - r
+        let i = dx < 0 ? (dy < 0 ? 3 : 1) : dy < 0 ? 2 : 0
+        if (Math.abs(dx) < 0.7 && dy < 0) i = 3
+        if (Math.abs(dy) < 0.7) i = Math.max(0, i - 1)
+        // Dithered inner glow towards the middle
+        if (Math.abs(dx) + Math.abs(dy) < r * 0.45 && bayer(px, py) < 0.5) i = Math.min(3, i + 1)
+        x.fillStyle = ramp[i]
+        x.fillRect(px + 1, py + 1, 1, 1)
+      } else if (inside(px - 1, py) || inside(px + 1, py) || inside(px, py - 1) || inside(px, py + 1)) {
+        x.fillStyle = OUTLINE
+        x.fillRect(px + 1, py + 1, 1, 1)
+      }
     }
   return fromCanvas(c)
 }
 
+/** The glowing orb of a clone: bright core, coloured ring, dithered halo. */
+function orb(color: string, core: string, bright: boolean): Sprite {
+  const n = 11
+  const c = canvas(n, n)
+  const x = c.getContext('2d')!
+  const r0 = (n - 1) / 2
+  for (let py = 0; py < n; py++)
+    for (let px = 0; px < n; px++) {
+      const d = Math.hypot(px - r0, py - r0)
+      let col: string | null = null
+      if (d < 1.6) col = '#ffffff'
+      else if (d < 2.8) col = core
+      else if (d < 3.9) col = color
+      else if (d < 5.2 && bayer(px, py) < (bright ? 0.5 : 0.25)) col = color
+      if (col) {
+        x.fillStyle = col
+        x.fillRect(px, py, 1, 1)
+      }
+    }
+  return fromCanvas(c)
+}
+
+// ---------------------------------------------------------------- the boss
+
 /**
- * The boss, Frostvalen: a mechanical whale facing left. The body is drawn once; the lower jaw
- * is a separate sprite so the mouth can open and show the ice teeth and the core inside.
- * Body origin (the whale's centre) is at BOSS_ORIGIN inside the canvas.
+ * The boss, Frostvalen: a mechanical whale facing left. The body is shaded like a lit sphere
+ * with ordered dithering; the lower jaw is a separate sprite so the mouth can open and show the
+ * ice teeth and the core. The whale's centre is at BOSS_ORIGIN inside the body canvas.
  */
 export const BOSS_ORIGIN = { x: 52, y: 30 }
 
+const HULL = ['#05060c', '#0d1020', '#171c33', '#232c4a', '#33406a', '#4c5c8c', '#7486b4', '#a6b6da']
+
+/** Light on a curved surface: 0..1 from a surface normal, light from the top left. */
+function lit(nx: number, ny: number) {
+  const nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny))
+  const l = [-0.45, -0.65, 0.62]
+  return Math.max(0, nx * l[0] + ny * l[1] + nz * l[2])
+}
+
+function hull(v: number, x: number, y: number) {
+  const k = v * (HULL.length - 1) + (bayer(x, y) - 0.5)
+  return HULL[Math.max(0, Math.min(HULL.length - 1, Math.round(k)))]
+}
+
 function bossBody(): Sprite {
-  const c = canvas(124, 60)
+  const c = canvas(124, 62)
   const x = c.getContext('2d')!
   const ox = BOSS_ORIGIN.x
   const oy = BOSS_ORIGIN.y
@@ -251,106 +376,228 @@ function bossBody(): Sprite {
     x.fillStyle = col
     x.fillRect(ox + X, oy + Y, 1, 1)
   }
-  // Tail flukes
-  for (let i = 0; i < 26; i++) {
-    const w = Math.round(3 + (i / 26) * 2)
-    for (let k = -w; k <= w; k++) px(40 + i, k, i > 18 ? '#3a4878' : '#56669c')
-    const spread = Math.round((i / 26) ** 2 * 22)
-    for (let k = 0; k < 3; k++) {
-      px(48 + i, -spread - k + 2, '#6e80b8')
-      px(48 + i, spread + k - 2, '#6e80b8')
+  const solid = new Set<string>()
+  const put = (X: number, Y: number, col: string) => {
+    solid.add(`${X},${Y}`)
+    px(X, Y, col)
+  }
+  // Tail stock and flukes
+  for (let i = 0; i < 30; i++) {
+    const w = 3 + (i / 30) * 2.5
+    for (let k = -Math.round(w); k <= Math.round(w); k++) put(40 + i, k, hull(lit(0, k / (w + 1)) * 0.75, 40 + i, k))
+  }
+  for (let i = 0; i < 22; i++) {
+    const spread = Math.round((i / 22) ** 1.6 * 24)
+    for (let k = 0; k < 4 - i / 8; k++) {
+      put(52 + i, -spread - k + 2, hull(0.55 - i / 60, 52 + i, -spread - k))
+      put(52 + i, spread + k - 2, hull(0.3 - i / 80, 52 + i, spread + k))
     }
   }
-  // Body ellipse
+  // Body
   for (let Y = -24; Y <= 24; Y++)
     for (let X = -48; X <= 48; X++) {
-      const e = (X / 48) ** 2 + (Y / 24) ** 2
-      if (e > 1) continue
-      let col = Y > 6 ? '#8a9cc8' : '#5a6aa0'
-      if (Y > 6 && Y % 3 === 0) col = '#6c7cac' // throat grooves
-      if (Y < -16) col = '#4a5890'
-      if (e > 0.88) col = '#2a3460'
-      if (Y < -6 && e > 0.7 && e < 0.88 && X < 20) col = '#7686be' // sheen
-      if ((X + 48) % 16 === 0 && Y > -20 && Y < 4 && e < 0.85) col = '#3c4a7c' // plate seams
-      px(X, Y, col)
+      const nx = X / 48
+      const ny = Y / 24
+      if (nx * nx + ny * ny > 1) continue
+      let v = lit(nx * 0.9, ny)
+      if (Y > 7 && (Y - 7) % 3 === 0) v *= 0.7 // throat grooves
+      if ((X + 48) % 16 === 0 && Y > -21 && Y < 6) v *= 0.55 // plate seams
+      if (Y === -14 && X > -40 && X < 38) v *= 0.6
+      put(X, Y, hull(v, X, Y))
     }
-  // Rivets
-  for (let X = -36; X <= 36; X += 8) px(X, -12, '#a8b8e0')
-  // Fin
-  for (let i = 0; i < 10; i++) for (let k = 0; k <= i / 2; k++) px(4 + k + i, 14 + i, '#3a4878')
+  // Rivets along the seam
+  for (let X = -36; X <= 36; X += 6) px(X, -13, HULL[6])
+  // Pectoral fin
+  for (let i = 0; i < 12; i++) for (let k = 0; k <= i / 2; k++) put(2 + k + i, 15 + i, hull(0.28 - i / 50, k, i))
   // Blowhole
-  for (let X = 2; X <= 7; X++) px(X, -24, '#1a2040')
-  // Eye
-  for (let Y = -9; Y <= -6; Y++) for (let X = -36; X <= -33; X++) px(X, Y, '#ff4a6a')
-  px(-36, -9, '#ffd0d8')
-  // Mouth cut: the front-lower part is removed, the jaw sprite covers it
-  for (let Y = 4; Y <= 16; Y++)
-    for (let X = -49; X <= -20; X++) {
-      x.clearRect(ox + X, oy + Y, 1, 1)
+  for (let X = 1; X <= 7; X++) px(X, -24, HULL[0])
+  for (let X = 2; X <= 6; X++) px(X, -23, HULL[1])
+  // Eye socket (the eye itself glows and is drawn live)
+  for (let Y = -11; Y <= -5; Y++) for (let X = -38; X <= -31; X++) if (Math.hypot(X + 34.5, Y + 8) < 3.8) px(X, Y, HULL[0])
+  // Mouth cut: the jaw sprite covers it
+  for (let Y = 4; Y <= 17; Y++) for (let X = -49; X <= -20; X++) solid.delete(`${X},${Y}`), x.clearRect(ox + X, oy + Y, 1, 1)
+  for (let X = -46; X <= -20; X++) px(X, 3, HULL[1])
+  // Outline
+  x.fillStyle = OUTLINE
+  for (let Y = -30; Y <= 30; Y++)
+    for (let X = -52; X <= 71; X++) {
+      if (solid.has(`${X},${Y}`)) continue
+      if (solid.has(`${X - 1},${Y}`) || solid.has(`${X + 1},${Y}`) || solid.has(`${X},${Y - 1}`) || solid.has(`${X},${Y + 1}`))
+        x.fillRect(ox + X, oy + Y, 1, 1)
     }
-  // Upper lip line
-  for (let X = -46; X <= -20; X++) px(X, 3, '#2a3460')
   return fromCanvas(c)
 }
 
 function bossJaw(): Sprite {
-  const c = canvas(30, 13)
+  const c = canvas(31, 14)
   const x = c.getContext('2d')!
-  for (let Y = 0; Y < 13; Y++)
-    for (let X = 0; X < 30; X++) {
-      // Rounded underside towards the front
-      const fx = X / 30
+  for (let Y = 0; Y < 14; Y++)
+    for (let X = 0; X < 31; X++) {
+      const fx = X / 31
       const bottom = 13 - Math.round((1 - fx) ** 2 * 7)
-      if (Y >= bottom) continue
-      let col = Y % 3 === 0 ? '#6c7cac' : '#8a9cc8'
-      if (Y === 0) col = '#c8d4ec'
-      if (Y === bottom - 1 || X === 0) col = '#2a3460'
+      if (Y > bottom) continue
+      let col: string
+      if (Y === bottom || X === 0) col = OUTLINE
+      else if (Y === 0) col = HULL[6]
+      else {
+        let v = 0.55 - (Y / bottom) * 0.45
+        if (Y % 3 === 0) v *= 0.7
+        col = hull(v, X, Y)
+      }
       x.fillStyle = col
       x.fillRect(X, Y, 1, 1)
     }
   return fromCanvas(c)
 }
 
+// ---------------------------------------------------------------- backgrounds
+
+function hash2(x: number, y: number, seed: number) {
+  let h = (x * 374761393 + y * 668265263 + seed * 2147483647) | 0
+  h = (h ^ (h >>> 13)) * 1274126177
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296
+}
+
+/** Smooth 2D value noise, tiling every `period` cells horizontally. */
+function vnoise(x: number, y: number, seed: number, period: number) {
+  const xi = Math.floor(x)
+  const yi = Math.floor(y)
+  const fx = x - xi
+  const fy = y - yi
+  const s = (t: number) => t * t * (3 - 2 * t)
+  const h = (a: number, b: number) => hash2(((a % period) + period) % period, b, seed)
+  const top = h(xi, yi) + (h(xi + 1, yi) - h(xi, yi)) * s(fx)
+  const bot = h(xi, yi + 1) + (h(xi + 1, yi + 1) - h(xi, yi + 1)) * s(fx)
+  return top + (bot - top) * s(fy)
+}
+
+function fbm(x: number, y: number, seed: number, period: number) {
+  return (vnoise(x, y, seed, period) * 0.6 + vnoise(x * 2, y * 2, seed + 1, period * 2) * 0.28 + vnoise(x * 4, y * 4, seed + 2, period * 4) * 0.12)
+}
+
+const SKY = ['#04050c', '#070912', '#0a0d1c', '#0d1226', '#111830']
+
+function sky(w: number, h: number) {
+  const c = canvas(w, h)
+  const x = c.getContext('2d')!
+  for (let y = 0; y < h; y++)
+    for (let px = 0; px < w; px++) {
+      const k = (y / h) * (SKY.length - 1) + bayer(px, y) - 0.5
+      x.fillStyle = SKY[Math.max(0, Math.min(SKY.length - 1, Math.round(k)))]
+      x.fillRect(px, y, 1, 1)
+    }
+  return c
+}
+
+/** Faint violet clouds behind the stars, 512 px wide and seamless. */
+function nebula(h: number) {
+  const w = 512
+  const c = canvas(w, h)
+  const x = c.getContext('2d')!
+  const cols = ['#0e0a1e', '#150d2a', '#1d1036', '#26133f']
+  for (let y = 0; y < h; y++)
+    for (let px = 0; px < w; px++) {
+      const n = fbm(px / 64, y / 48, 5, 8) * 1.25 - 0.45 - (y / h) * 0.2
+      const k = n * 5 + bayer(px, y) - 0.5
+      if (k < 1) continue
+      x.fillStyle = cols[Math.min(cols.length - 1, Math.floor(k) - 1)]
+      x.fillRect(px, y, 1, 1)
+    }
+  return c
+}
+
+/** A seamless mountain range silhouette with lit ridges and a little snow. */
+function range(h: number, seed: number, base: number, amp: number, cols: string[]) {
+  const w = 512
+  const c = canvas(w, h)
+  const x = c.getContext('2d')!
+  const height = (px: number) => base + amp * fbm(px / 48, 0.5, seed, w / 48) ** 1.3
+  for (let px = 0; px < w; px++) {
+    const top = Math.round(h - height(px))
+    const slope = height(px) - height((px + 1) % w)
+    for (let y = top; y < h; y++) {
+      const d = y - top
+      let i = 0
+      if (d === 0) i = 3
+      else if (d < 5 && slope > 0.1 && bayer(px, y) < 0.6) i = 2
+      else if (d < 12 && bayer(px, y) < 0.35 - d / 40) i = 1
+      if (d < 2 && top < h - base - amp * 0.55) i = 4 // snow on the high peaks
+      x.fillStyle = cols[i]
+      x.fillRect(px, y, 1, 1)
+    }
+  }
+  return c
+}
+
+/** Dark ice rock that fills the terrain, 128 px wide and seamless. */
+function rock(h: number) {
+  const w = 128
+  const c = canvas(w, h)
+  const x = c.getContext('2d')!
+  const cols = ['#070d22', '#0b1530', '#10203e', '#16294c', '#1e3560']
+  for (let y = 0; y < h; y++)
+    for (let px = 0; px < w; px++) {
+      // Stretched sideways for layered ice, with a few thin cracks
+      const n = fbm(px / 18, y / 7, 9, w / 18)
+      const crack = Math.abs(vnoise(px / 16, y / 5, 12, w / 16) - 0.5) < 0.012
+      let k = n * 4.4 - 0.5 + bayer(px, y) - 0.5
+      if (crack) k = Math.max(0, k - 2)
+      x.fillStyle = cols[Math.max(0, Math.min(cols.length - 1, Math.round(k)))]
+      x.fillRect(px, y, 1, 1)
+    }
+  return c
+}
+
+/** Dithered darkness that thickens with depth below a terrain surface (one 8 px column). */
+function depth(h: number) {
+  const c = canvas(8, h)
+  const x = c.getContext('2d')!
+  x.fillStyle = OUTLINE
+  for (let y = 0; y < h; y++) for (let px = 0; px < 8; px++) if (bayer(px, y) < Math.min(0.72, y / 64)) x.fillRect(px, y, 1, 1)
+  return c
+}
+
+// ---------------------------------------------------------------- the sprite set
+
 export type Sprites = ReturnType<typeof makeSprites>
 
 export function makeSprites() {
-  const ships = PLAYER_COLORS.map((p) => sprite(SHIP, p))
-  const orbs = PLAYER_COLORS.map((p) => [
-    sprite(ORB, { a: p.b, b: p.a, c: p.glow }),
-    sprite(ORB, { a: p.a, b: p.glow, c: '#ffffff' }),
-  ])
-  const fanFrames = (pal: Record<string, string>) => {
-    let g = FAN
-    const out: Sprite[] = []
-    for (let i = 0; i < 4; i++) {
-      out.push(sprite(g, pal))
-      g = rot(g)
-    }
-    return out
-  }
-  const walker = (pal: Record<string, string>, flipY: boolean) =>
-    WALKER_LEGS.map((legs) => sprite([...WALKER_BODY, ...legs], pal, { flipY }))
+  const steel = { s: RAMPS.steel, g: RAMPS.gun }
+  const red = { s: RAMPS.red, g: RAMPS.gun }
+  const eye = { X: RAMPS.eye[1], E: '#ff8a3a', D: OUTLINE }
+  const eyeRed = { X: '#ffe066', E: '#ff8a3a', D: OUTLINE }
+  const ships = PLAYER_COLORS.map((p) => shaded(SHIP, { b: p.body, c: p.glass, e: RAMPS.gun, g: p.glass }, { E: '#ff9a3a', W: '#ffffff' }))
+  const fanFrames = (m: Record<string, Ramp>, f: Record<string, string>) =>
+    [0, 1, 2, 3].map((i) => shaded(fanMask((i * Math.PI) / 8), m, f))
+  const walker = (m: Record<string, Ramp>, f: Record<string, string>, flipY: boolean) =>
+    WALKER_LEGS.map((legs) => shaded([...WALKER_BODY, ...legs], m, f, { flipY }))
   return {
     ships,
-    orbs,
-    fan: [fanFrames(STEEL), fanFrames(RED)],
-    kastare: [sprite(KASTARE, STEEL), sprite(KASTARE, RED)],
+    orbs: PLAYER_COLORS.map((p) => [orb(p.a, p.glow, false), orb(p.glow, '#ffffff', true)]),
+    fan: [fanFrames(steel, eye), fanFrames(red, eyeRed)],
+    kastare: [shaded(KASTARE, steel, eye), shaded(KASTARE, red, eyeRed)],
     walker: [
-      [walker(STEEL, false), walker(STEEL, true)],
-      [walker(RED, false), walker(RED, true)],
+      [walker(steel, eye, false), walker(steel, eye, true)],
+      [walker(red, eyeRed, false), walker(red, eyeRed, true)],
     ],
-    turret: [sprite(TURRET, STEEL), sprite(TURRET, STEEL, { flipY: true })],
-    turretRed: [sprite(TURRET, RED), sprite(TURRET, RED, { flipY: true })],
-    hatch: [sprite(HATCH, STEEL), sprite(HATCH, STEEL, { flipY: true })],
-    drone: [sprite(DRONE, STEEL), sprite(DRONE, RED)],
-    crystal: [crystal(ICE), crystal(GOLD)],
-    shard: [sprite(SHARD, ICE), sprite(SHARD, RED)],
-    chunk: [sprite(CHUNK, ICE), sprite(CHUNK, RED)],
+    turret: [shaded(TURRET, steel, eye), shaded(TURRET, steel, eye, { flipY: true })],
+    turretRed: [shaded(TURRET, red, eyeRed), shaded(TURRET, red, eyeRed, { flipY: true })],
+    hatch: [shaded(HATCH, steel, eye), shaded(HATCH, steel, eye, { flipY: true })],
+    drone: [shaded(DRONE, steel, eye), shaded(DRONE, red, eyeRed)],
+    crystal: [crystal(RAMPS.ice), crystal(RAMPS.gold)],
+    shard: [shaded(SHARD, { i: RAMPS.ice }), shaded(SHARD, { i: RAMPS.red })],
+    chunk: [shaded(ballMask(7, 'i'), { i: RAMPS.ice }), shaded(ballMask(7, 'i'), { i: RAMPS.red })],
     capsule: [
-      sprite(CAPSULE, { a: '#ff9020', b: '#fff0a0', c: '#a04010' }),
-      sprite(CAPSULE, { a: '#ffc040', b: '#ffffff', c: '#c06010' }),
+      shaded(CAPSULE, { o: RAMPS.orange }, { K: '#6a2408' }),
+      shaded(CAPSULE, { o: ['#8a3a08', '#f08a24', '#ffc860', '#ffffff'] }, { K: '#a84a10' }),
     ],
     boss: bossBody(),
     jaw: bossJaw(),
+    sky: sky(256, 208),
+    nebula: nebula(208),
+    farRange: range(90, 3, 26, 50, ['#080c20', '#0b1028', '#0e1430', '#141c40', '#26305a']),
+    nearRange: range(70, 8, 14, 46, ['#0a1128', '#0e1632', '#131d40', '#1c2a54', '#3a4a7c']),
+    rock: rock(208),
+    depth: depth(208),
   }
 }

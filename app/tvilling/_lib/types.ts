@@ -123,7 +123,11 @@ export type EBullet = {
 
 export type Capsule = { x: number; y: number; t: number; dead: boolean }
 
+/** A particle. `color`: 0 = fire, 1 = small spark, 2 = smoke. */
 export type Spark = { x: number; y: number; vx: number; vy: number; life: number; max: number; color: number }
+
+/** The expanding shock ring of an explosion. */
+export type Ring = { x: number; y: number; t: number; max: number; r: number }
 
 export type Banner = { text: string; sub?: string; t: number; len: number }
 

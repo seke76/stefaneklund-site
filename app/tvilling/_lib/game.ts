@@ -26,6 +26,7 @@ import {
   type Player,
   type PlayerId,
   type Shot,
+  type Ring,
   type Spark,
 } from './types'
 
@@ -106,6 +107,7 @@ export class Game {
   bullets: EBullet[] = []
   capsules: Capsule[] = []
   sparks: Spark[] = []
+  rings: Ring[] = []
   banner: Banner | null = null
   toast: Banner | null = null
   boss: Boss | null = null
@@ -254,6 +256,7 @@ export class Game {
     this.bullets = []
     this.capsules = []
     this.sparks = []
+    this.rings = []
     this.boss = null
     this.banner = null
     this.toast = null
@@ -383,13 +386,16 @@ export class Game {
     this.updateBullets()
     this.updateCapsules()
     for (const s of this.sparks) {
-      s.x += s.vx
+      s.x += s.vx - (s.color === 2 ? this.ds : 0)
       s.y += s.vy
-      s.vx *= 0.94
-      s.vy *= 0.94
+      s.vx *= s.color === 2 ? 0.97 : 0.94
+      s.vy *= s.color === 2 ? 0.97 : 0.94
+      if (s.color === 2) s.vy -= 0.01 // smoke rises
       s.life--
     }
     this.sparks = this.sparks.filter((s) => s.life > 0)
+    for (const r of this.rings) r.t++
+    this.rings = this.rings.filter((r) => r.t < r.max)
     if (this.banner && ++this.banner.t > this.banner.len) this.banner = null
     if (this.toast && ++this.toast.t > this.toast.len) this.toast = null
     if (this.shake > 0) this.shake--
@@ -1170,6 +1176,11 @@ export class Game {
       const life = 14 + Math.floor(Math.random() * 14 * size)
       this.sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life, max: life, color: 0 })
     }
+    for (let i = 0; i < Math.round(4 * size); i++) {
+      const life = 30 + Math.floor(Math.random() * 30 * size)
+      this.sparks.push({ x: x + (Math.random() - 0.5) * 6 * size, y: y + (Math.random() - 0.5) * 6 * size, vx: (Math.random() - 0.5) * 0.6, vy: (Math.random() - 0.5) * 0.6, life, max: life, color: 2 })
+    }
+    this.rings.push({ x, y, t: 0, max: Math.round(10 + 6 * size), r: 6 + 8 * size })
     sound.play(size >= 2 ? 'big' : 'boom')
   }
 

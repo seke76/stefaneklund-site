@@ -22,7 +22,7 @@ export default function TvillingGame() {
     const game = new Game()
     game.onEvent = (e) => beacon(BEACONS[e])
     // Lets automated tests reach the game state while developing
-    if (process.env.NODE_ENV !== 'production') (window as unknown as { __tv?: Game }).__tv = game
+    if (process.env.NODE_ENV !== 'production') Object.assign(window, { __tv: game, __tvSprites: spr })
     const touchOnly = matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches
 
     // Largest whole-number scale that fits, for even pixels; smaller screens get a fractional fit

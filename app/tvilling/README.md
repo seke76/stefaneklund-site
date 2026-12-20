@@ -2,7 +2,7 @@
 
 Ett rymdskjutarspel i 8-bitarsstil på [stefaneklund.se/tvilling](https://stefaneklund.se/tvilling). Skärmen rullar åt höger av sig själv. Man skjuter ner fiender, samlar kapslar och väljer själv vad kapslarna ska bli på en vapenmätare. Det speciella är att **två spelare flyger samtidigt** vid samma dator.
 
-Allt finns i webbläsaren: grafiken ritas i kod på en `<canvas>` i 256×240 pixlar som skalas upp med skarpa pixlar, och ljud och musik genereras med Web Audio. Det finns ingen server, inga bild- eller ljudfiler och inga externa bibliotek. Spel, figurer, banor och melodier är egna.
+Allt finns i webbläsaren: grafiken ritas i kod på en `<canvas>` i 256×240 pixlar som skalas upp med skarpa pixlar, och ljud och musik genereras med Web Audio. Stilen är medvetet mörk men retro: en kall, begränsad palett, figurer med kontur och ljus från övre vänstra hörnet, och mjuka övergångar gjorda med ordnad dithering (rutmönster av pixlar) i stället för riktiga toningar. Det finns ingen server, inga bild- eller ljudfiler och inga externa bibliotek. Spel, figurer, banor och melodier är egna.
 
 > **Håll den här filen aktuell.** Den beskriver hur spelet fungerar *nu*. Ändras regler, styrning, banan, fiender eller statistik ska filen uppdateras i samma commit (se `AGENTS.md` i repots rot). Exakta typer finns i [`_lib/types.ts`](_lib/types.ts).
 
@@ -84,9 +84,9 @@ Poängen räknas per spelare och visas längst ner. På game over-skärmen visas
 | [`_components/game.tsx`](_components/game.tsx) | Canvasen, skalningen och spel-loopen (60 steg per sekund oavsett skärm) |
 | [`_lib/game.ts`](_lib/game.ts) | All spellogik: spelare, vapen, fiender, bossen, kollisioner och flödet mellan skärmarna |
 | [`_lib/render.ts`](_lib/render.ts) | Ritar allt: bakgrund, norrsken, terräng, figurer, HUD och skärmarna |
-| [`_lib/gfx.ts`](_lib/gfx.ts) | Pixeltypsnittet (3×5 med Å, Ä och Ö) och alla figurer som textrutnät |
+| [`_lib/gfx.ts`](_lib/gfx.ts) | Pixeltypsnittet (3×5 med Å, Ä och Ö), alla figurer som textrutnät (de skuggas och får kontur automatiskt), valen och bakgrunderna: himmel, nebulosa, bergskedjor och isberg |
 | [`_lib/level.ts`](_lib/level.ts) | Terrängen och fiendernas schema |
-| [`_lib/sound.ts`](_lib/sound.ts) | Ljudeffekter och de tre låtarna (titel, bana, boss) |
+| [`_lib/sound.ts`](_lib/sound.ts) | Ljudeffekter och de tre låtarna i moll (titel, bana, boss), med ett mjukt filter och eko på melodin |
 | [`_lib/input.ts`](_lib/input.ts) | Tangentbord och handkontroller |
 
 ## Statistik
