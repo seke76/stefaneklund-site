@@ -1,7 +1,7 @@
 /*
  * Stage 1, Norrsken: the terrain and the schedule of enemies.
  *
- * The world is a long strip that scrolls left. Terrain is stored per 8-pixel column as the
+ * The world is a long strip that scrolls left. Terrain is stored per 2-pixel column as the
  * y where the ceiling ends and where the floor begins. Sections:
  *
  *   0–1100       open space
@@ -16,7 +16,7 @@
 import { PH, W } from './types'
 import type { EnemyKind } from './types'
 
-export const COL = 8
+export const COL = 2
 export const BOSS_AT = 5400
 export const WARNING_AT = 5180
 export const LEVEL_LEN = BOSS_AT + W + 64
@@ -71,14 +71,23 @@ export function buildTerrain(): Terrain {
   const n2 = noise(23)
   const n3 = noise(37)
   const n4 = noise(41)
+  const n5 = noise(53)
+  const n6 = noise(67)
+  /** Ridged noise: sharp crests and smooth valleys, like real mountains. */
+  const ridge = (v: number) => 1 - Math.abs(2 * v - 1)
   for (let i = 0; i < n; i++) {
     const x = i * COL
     const ice = band(x, 1100, 2800, 160)
     const crys = band(x, 2800, 3800, 120)
     const cave = band(x, 3800, 5100, 200)
-    const peaks = n1(x / 70) * 0.7 + n4(x / 23) * 0.3
-    let fl = ice * (14 + 70 * peaks ** 1.4) + crys * (8 + 10 * n2(x / 40)) + cave * (24 + 40 * n2(x / 60))
-    let ce = ice * Math.max(0, -10 + 44 * n3(x / 50)) + cave * (24 + 40 * n3(x / 55))
+    const peaks = 0.55 * n1(x / 80) + 0.32 * ridge(n4(x / 34)) + 0.13 * n5(x / 9)
+    let fl =
+      ice * (12 + 74 * peaks ** 1.35) +
+      crys * (8 + 10 * n2(x / 40) + 3 * n5(x / 7)) +
+      cave * (22 + 36 * n2(x / 60) + 7 * ridge(n5(x / 14)))
+    let ce =
+      ice * Math.max(0, -12 + 44 * n3(x / 50) + 9 * ridge(n6(x / 16))) +
+      cave * (22 + 36 * n3(x / 55) + 8 * n6(x / 11))
     // Always leave room to fly through
     const gap = PH - fl - ce
     if (gap < 104) {
@@ -86,8 +95,8 @@ export function buildTerrain(): Terrain {
       fl *= k
       ce *= k
     }
-    ceil[i] = Math.round(ce / 4) * 4
-    floor[i] = PH - Math.round(fl / 4) * 4
+    ceil[i] = Math.round(ce)
+    floor[i] = PH - Math.round(fl)
   }
   return { ceil, floor }
 }

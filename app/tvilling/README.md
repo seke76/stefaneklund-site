@@ -49,7 +49,7 @@ En ruta man redan har fullt av visas släckt och går inte att ta. När man dör
 
 ## Banan: Norrsken
 
-Banan tar ungefär tre minuter och är likadan varje gång, så den går att lära sig. Terrängen är byggd av 8 pixlar breda kolumner och är dödlig att flyga in i. Den har fyra delar: öppen rymd, **Isbergen** (isberg nedanför och ibland ovanför, norrsken på himlen), **Kristallfältet** (isblock som måste skjutas bort, några av dem är gyllene och har en kapsel) och **Isgrottan** (väggar både uppe och nere). Terrängen och listan över när varje fiende dyker upp finns i [`_lib/level.ts`](_lib/level.ts).
+Banan tar ungefär tre minuter och är likadan varje gång, så den går att lära sig. Terrängen är dödlig att flyga in i. Formen sparas som höjder i 2 pixlar breda kolumner (samma värden används för kollisioner) och målas upp en gång när spelet startar: sluttningar mot ljuset lyser, snö lägger sig på flacka partier och istappar hänger i taken (`terrainStrip()` i [`_lib/gfx.ts`](_lib/gfx.ts)). Den har fyra delar: öppen rymd, **Isbergen** (isberg nedanför och ibland ovanför, norrsken på himlen), **Kristallfältet** (isblock som måste skjutas bort, några av dem är gyllene och har en kapsel) och **Isgrottan** (väggar både uppe och nere). Terrängen och listan över när varje fiende dyker upp finns i [`_lib/level.ts`](_lib/level.ts).
 
 ### Fiender
 
@@ -84,7 +84,7 @@ Poängen räknas per spelare och visas längst ner. På game over-skärmen visas
 | [`_components/game.tsx`](_components/game.tsx) | Canvasen, skalningen och spel-loopen (60 steg per sekund oavsett skärm) |
 | [`_lib/game.ts`](_lib/game.ts) | All spellogik: spelare, vapen, fiender, bossen, kollisioner och flödet mellan skärmarna |
 | [`_lib/render.ts`](_lib/render.ts) | Ritar allt: bakgrund, norrsken, terräng, figurer, HUD och skärmarna |
-| [`_lib/gfx.ts`](_lib/gfx.ts) | Pixeltypsnittet (3×5 med Å, Ä och Ö), alla figurer som textrutnät (de skuggas och får kontur automatiskt), valen och bakgrunderna: himmel, nebulosa, bergskedjor och isberg |
+| [`_lib/gfx.ts`](_lib/gfx.ts) | Pixeltypsnittet (3×5 med Å, Ä och Ö), alla figurer som textrutnät (de skuggas och får kontur automatiskt), valen och bakgrunderna: himmel, nebulosa, bergskedjor och den förmålade terrängen |
 | [`_lib/level.ts`](_lib/level.ts) | Terrängen och fiendernas schema |
 | [`_lib/sound.ts`](_lib/sound.ts) | Ljudeffekter och de tre låtarna i moll (titel, bana, boss), med ett mjukt filter och eko på melodin |
 | [`_lib/input.ts`](_lib/input.ts) | Tangentbord och handkontroller |

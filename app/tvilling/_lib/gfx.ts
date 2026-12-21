@@ -540,31 +540,105 @@ function range(h: number, seed: number, base: number, amp: number, cols: string[
   return c
 }
 
-/** Dark ice rock that fills the terrain, 128 px wide and seamless. */
-function rock(h: number) {
-  const w = 128
-  const c = canvas(w, h)
-  const x = c.getContext('2d')!
-  const cols = ['#070d22', '#0b1530', '#10203e', '#16294c', '#1e3560']
-  for (let y = 0; y < h; y++)
-    for (let px = 0; px < w; px++) {
-      // Stretched sideways for layered ice, with a few thin cracks
-      const n = fbm(px / 18, y / 7, 9, w / 18)
-      const crack = Math.abs(vnoise(px / 16, y / 5, 12, w / 16) - 0.5) < 0.012
-      let k = n * 4.4 - 0.5 + bayer(px, y) - 0.5
-      if (crack) k = Math.max(0, k - 2)
-      x.fillStyle = cols[Math.max(0, Math.min(cols.length - 1, Math.round(k)))]
-      x.fillRect(px, y, 1, 1)
-    }
-  return c
-}
+// ---------------------------------------------------------------- terrain
 
-/** Dithered darkness that thickens with depth below a terrain surface (one 8 px column). */
-function depth(h: number) {
-  const c = canvas(8, h)
-  const x = c.getContext('2d')!
-  x.fillStyle = OUTLINE
-  for (let y = 0; y < h; y++) for (let px = 0; px < 8; px++) if (bayer(px, y) < Math.min(0.72, y / 64)) x.fillRect(px, y, 1, 1)
+const ROCK = ['#03060f', '#050a1a', '#081024', '#0b1630', '#0f1e3e', '#14284e', '#1b3460', '#244476', '#30588f', '#4270ac', '#5e90cc']
+const SNOW = ['#4a6ea4', '#7ea6dc', '#b8d4f4', '#eaf4ff']
+const ICICLE = ['#2e568e', '#5e90cc', '#a8ccf0', '#eaf4ff']
+
+const rgb = (hex: string) => [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)]
+
+/**
+ * Paints the whole stage's terrain once into one long canvas, pixel by pixel. Slopes facing the
+ * light (top left) are lit and the others fall into shadow; snow settles thicker on flat
+ * ground; the ice is layered roughly along the surface and darkens with depth; icicles hang
+ * from the ceilings. `ceil` and `floor` are the same per-column heights the game collides with.
+ */
+export function terrainStrip(ceil: Int16Array, floor: Int16Array, col: number, h: number): HTMLCanvasElement {
+  const w = ceil.length * col
+  const c = canvas(w, h)
+  const ctx = c.getContext('2d')!
+  const img = ctx.createImageData(w, h)
+  const d = img.data
+  const rock = ROCK.map(rgb)
+  const snow = SNOW.map(rgb)
+  const icicle = ICICLE.map(rgb)
+  const ink = rgb(OUTLINE)
+  const set = (x: number, y: number, c3: number[]) => {
+    if (y < 0 || y >= h) return
+    const i = (y * w + x) * 4
+    d[i] = c3[0]
+    d[i + 1] = c3[1]
+    d[i + 2] = c3[2]
+    d[i + 3] = 255
+  }
+  const at = (arr: Int16Array, x: number) => arr[Math.max(0, Math.min(arr.length - 1, Math.floor(x / col)))]
+  const tone = (v: number, x: number, y: number) => rock[Math.max(0, Math.min(rock.length - 1, Math.round(v * (rock.length - 1) + bayer(x, y) - 0.5)))]
+  const BIG = 1 << 20
+
+  for (let x = 0; x < w; x++) {
+    // ---- floor
+    const f = at(floor, x)
+    if (f < h) {
+      // Slope over a wider window so the light changes smoothly; < 0 rises to the right: faces the light
+      const slope = ((at(floor, x + 4) - at(floor, x - 4)) / 8) * 0.5 + ((at(floor, x + 12) - at(floor, x - 12)) / 24) * 0.5
+      const light = Math.max(0, Math.min(1, 0.45 - slope * 1.3))
+      const flat = Math.max(0, 1 - Math.abs(slope) * 1.8)
+      const snowDepth = Math.round(flat * 3.6 + hash2(x >> 2, 0, 3) * 1.2)
+      set(x, f - 1, ink)
+      for (let y = f; y < h; y++) {
+        const k = y - f
+        if (k < snowDepth) {
+          let i = k === 0 ? 3 : 2
+          if (light < 0.35) i--
+          if (k > 0 && bayer(x, y) < 0.35) i--
+          if (k === 0 && hash2(x, y, 7) < 0.06) i = 3 // glints
+          set(x, y, snow[Math.max(0, i)])
+          continue
+        }
+        const below = k - snowDepth
+        // Ice layers roughly follow the surface
+        const strata = fbm(x / 46, (y - f * 0.7) / 5, 21, BIG)
+        const crack = Math.abs(vnoise(x / 13, (y - f * 0.5) / 4, 33, BIG) - 0.5) < 0.018
+        let v = (0.35 + light * 0.55) * Math.exp(-below / (7 + strata * 6)) + strata * 0.32 - below / 110 + 0.08
+        if (below === 0) v += 0.25 * light + 0.08
+        if (crack) v -= 0.22
+        set(x, y, tone(v, x, y))
+      }
+    }
+    // ---- ceiling
+    const cc = at(ceil, x)
+    if (cc > 0) {
+      const slope = (at(ceil, x + 6) - at(ceil, x - 6)) / 12 // > 0 descends to the right: faces left, catches light
+      const light = Math.max(0, Math.min(1, 0.3 + slope * 1.2))
+      for (let y = 0; y < cc; y++) {
+        const k = cc - 1 - y
+        const strata = fbm(x / 46, (y - cc * 0.7) / 5, 44, BIG)
+        let v = (0.2 + light * 0.45) * Math.exp(-k / 7) + strata * 0.3 - k / 120 + 0.06
+        if (k === 0) v += 0.18
+        set(x, y, tone(v, x, y))
+      }
+      // Icicles: tapered, a lit left side and a shaded right side
+      const cell = x >> 2
+      const r = hash2(cell, 1, 5)
+      const flat = Math.abs(slope) < 0.6
+      if (flat && r < 0.45) {
+        const len = 2 + Math.floor(hash2(cell, 2, 5) * 9)
+        const off = x & 3
+        const width = len > 6 ? 3 : 2
+        if (off < width) {
+          const l = len - off * 2
+          for (let k = 0; k < l; k++) {
+            const t = k / l
+            const i = off === 0 ? (t > 0.8 ? 3 : 2) : off === width - 1 ? 0 : 1
+            set(x, cc + k, icicle[i])
+          }
+          set(x, cc + Math.max(0, l), ink)
+        } else set(x, cc, ink)
+      } else set(x, cc, ink)
+    }
+  }
+  ctx.putImageData(img, 0, 0)
   return c
 }
 
@@ -613,7 +687,5 @@ export function makeSprites() {
     nebula: nebula(208),
     farRange: range(90, 3, 26, 50, ['#080c20', '#0b1028', '#0e1430', '#141c40', '#26305a']),
     nearRange: range(70, 8, 14, 46, ['#0a1128', '#0e1632', '#131d40', '#1c2a54', '#3a4a7c']),
-    rock: rock(208),
-    depth: depth(208),
   }
 }

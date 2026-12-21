@@ -5,7 +5,7 @@
  */
 
 import { CORE, TEETH_X, type Game } from './game'
-import { BOSS_ORIGIN, PLAYER_COLORS, bayer, blit, drawText, type Sprites } from './gfx'
+import { BOSS_ORIGIN, PLAYER_COLORS, bayer, blit, drawText, terrainStrip, type Sprites } from './gfx'
 import { COL } from './level'
 import { H, PH, POWERS, W, type Player } from './types'
 
@@ -36,6 +36,7 @@ export function render(ctx: CanvasRenderingContext2D, g: Game, spr: Sprites, tou
   ctx.fillStyle = INK
   ctx.fillRect(0, 0, W, H)
   if (g.state === 'title') {
+    if (g.frame > 30) terrainImage(g) // paint the stage while the title shows
     drawTitle(ctx, g, spr, touchOnly)
     return
   }
@@ -47,7 +48,7 @@ export function render(ctx: CanvasRenderingContext2D, g: Game, spr: Sprites, tou
   drawSky(ctx, g, spr, g.scroll)
   drawAurora(ctx, g)
   drawRanges(ctx, spr, g.scroll, iceWorld(g))
-  drawTerrain(ctx, g, spr)
+  drawTerrain(ctx, g)
   drawCapsules(ctx, g, spr)
   drawEnemies(ctx, g, spr)
   if (g.boss) drawBoss(ctx, g, spr)
@@ -144,82 +145,22 @@ function drawRanges(ctx: CanvasRenderingContext2D, spr: Sprites, scroll: number,
   layer(spr.nearRange, 0.3, PH - 66)
 }
 
-function drawTerrain(ctx: CanvasRenderingContext2D, g: Game, spr: Sprites) {
-  const { ceil, floor } = g.terrain
-  const first = Math.floor(g.scroll / COL)
-  const offset = -Math.round(g.scroll - first * COL)
-  for (let i = 0; i <= W / COL + 1; i++) {
-    const c = first + i
-    if (c < 0 || c >= ceil.length) continue
-    const sx = offset + i * COL
-    const tx = (c * COL) % 128
-    const fy = floor[c]
-    const cy = ceil[c]
-    if (fy < PH) {
-      ctx.drawImage(spr.rock, tx, fy, COL, PH - fy, sx, fy, COL, PH - fy)
-      // Darker the deeper it goes
-      if (PH - fy > 16) ctx.drawImage(spr.depth, 0, 0, COL, PH - fy - 16, sx, fy + 16, COL, PH - fy - 16)
-      // Snow cap and lit rim
-      for (let x = 0; x < COL; x++) {
-        const wx = c * COL + x
-        ctx.fillStyle = bayer(wx, fy) < 0.2 ? '#8cb4e4' : '#d6e8fa'
-        ctx.fillRect(sx + x, fy, 1, 1)
-        ctx.fillStyle = '#7aa2d6'
-        ctx.fillRect(sx + x, fy + 1, 1, 1)
-        if (bayer(wx, fy + 2) < 0.55) {
-          ctx.fillStyle = '#34609e'
-          ctx.fillRect(sx + x, fy + 2, 1, 1)
-        }
-        if (hash(wx * 3) < 0.12) {
-          ctx.fillStyle = '#ffffff' // a glint in the snow
-          ctx.fillRect(sx + x, fy, 1, 1)
-        }
-      }
-      // Step edges: lit facing left, in shadow facing right
-      if (floor[c - 1] > fy) {
-        ctx.fillStyle = '#5a86c4'
-        ctx.fillRect(sx, fy + 1, 1, floor[c - 1] - fy - 1)
-      }
-      if (floor[c + 1] > fy) {
-        ctx.fillStyle = INK
-        ctx.fillRect(sx + COL - 1, fy + 1, 1, floor[c + 1] - fy - 1)
-      }
-    }
-    if (cy > 0) {
-      ctx.drawImage(spr.rock, tx, PH - cy, COL, cy, sx, 0, COL, cy)
-      for (let x = 0; x < COL; x++) {
-        const wx = c * COL + x
-        ctx.fillStyle = '#2e5690'
-        ctx.fillRect(sx + x, cy - 1, 1, 1)
-        if (bayer(wx, cy) < 0.5) {
-          ctx.fillStyle = '#1c3866'
-          ctx.fillRect(sx + x, cy - 2, 1, 1)
-        }
-      }
-      if (ceil[c - 1] < cy) {
-        ctx.fillStyle = '#2e5690'
-        ctx.fillRect(sx, ceil[c - 1], 1, cy - ceil[c - 1])
-      }
-      if (ceil[c + 1] < cy) {
-        ctx.fillStyle = INK
-        ctx.fillRect(sx + COL - 1, ceil[c + 1], 1, cy - ceil[c + 1])
-      }
-      // Icicles
-      const len = Math.floor(hash(c * 13) * 9)
-      if (len > 2) {
-        const ix = sx + 1 + Math.floor(hash(c * 17) * 4)
-        ctx.fillStyle = INK
-        ctx.fillRect(ix - 1, cy, 4, len - 1)
-        ctx.fillRect(ix, cy + len - 1, 2, 1)
-        ctx.fillStyle = '#8cb4e4'
-        ctx.fillRect(ix, cy, 1, len - 1)
-        ctx.fillStyle = '#34609e'
-        ctx.fillRect(ix + 1, cy, 1, len - 2)
-        ctx.fillStyle = '#d6e8fa'
-        ctx.fillRect(ix, cy + len - 2, 1, 1)
-      }
-    }
+const strips = new WeakMap<Game['terrain'], HTMLCanvasElement>()
+
+/** The terrain is painted once per stage layout (see terrainStrip) and then just scrolled. */
+function terrainImage(g: Game) {
+  let img = strips.get(g.terrain)
+  if (!img) {
+    img = terrainStrip(g.terrain.ceil, g.terrain.floor, COL, PH)
+    strips.set(g.terrain, img)
   }
+  return img
+}
+
+function drawTerrain(ctx: CanvasRenderingContext2D, g: Game) {
+  const img = terrainImage(g)
+  const x = Math.round(g.scroll)
+  ctx.drawImage(img, x, 0, Math.min(W, img.width - x), PH, 0, 0, Math.min(W, img.width - x), PH)
 }
 
 // ---------------------------------------------------------------- things
